@@ -1,7 +1,21 @@
 # Cursos
 
-Coleção de cursos práticos em português. Cada curso tem uma pasta com seu material e as instruções para estudar e executar os exemplos.
+Cursos práticos em português para aprender um tema com exemplos executáveis, aplicar o conteúdo em exercícios e voltar a pontos específicos quando precisar.
 
-## Catálogo
+## Cursos disponíveis
 
-- [Databricks SQL na prática](databricks-sql/) — consultas analíticas, Delta Lake, CDC, desempenho e Unity Catalog. Inclui notebook, exercícios, gabaritos e projeto final.
+### Dados e engenharia de dados
+
+- [Databricks SQL na prática](databricks-sql/) — 16 módulos e 25 exercícios com gabarito. Da consulta analítica à escrita com Delta Lake, CDC, governança e desempenho. Indicado para quem já conhece os fundamentos de SQL.
+
+## Como usar este repositório
+
+- **Para estudar**, comece pelo README do curso escolhido. Ele orienta a preparação do ambiente e indica a ordem dos módulos.
+- **Para praticar**, abra os notebooks ou scripts na ferramenta indicada e siga os exemplos e exercícios. Os arquivos de apoio ficam junto do curso que os utiliza.
+- **Para consultar**, use o sumário do curso para localizar o assunto e recuperar o exemplo com sua interpretação.
+
+## Organização da coleção
+
+Este README é o índice geral. Cada curso tem uma pasta própria, com um README que reúne o objetivo, os pré-requisitos, o material e o passo a passo para executar as práticas. A pasta pode incluir notebooks, scripts, dados de exemplo ou configurações, conforme o curso.
+
+Ao adicionar um curso, publique o material em uma nova pasta e crie uma entrada no catálogo com o nome, uma descrição breve e o link para essa pasta.
