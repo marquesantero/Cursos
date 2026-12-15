@@ -7,6 +7,7 @@ Cursos práticos em português para aprender um tema com exemplos executáveis, 
 ### Dados e engenharia de dados
 
 - [Databricks SQL na prática](databricks-sql/) — 16 módulos e 25 exercícios com gabarito. Da consulta analítica à escrita com Delta Lake, CDC, governança e desempenho. Indicado para quem já conhece os fundamentos de SQL.
+- [Ingestão de dados no Databricks com SQL e PySpark](ingestao-databricks/) — da chegada dos arquivos à publicação da receita. Inclui Auto Loader, CDC, notebooks parametrizados, Lakeflow Jobs e Declarative Automation Bundles.
 
 ## Como usar este repositório
 

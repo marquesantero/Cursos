@@ -1,0 +1,5 @@
+{"id_evento":"1002-3","id_pedido":1002,"sequencia":3,"operacao":"U","criado_em":"2026-01-01T10:20:00Z","status":"ESTORNADO","canal":"WEB","valor":"80.00"}
+{"id_evento":"1007-1","id_pedido":1007,"sequencia":1,"operacao":"I","criado_em":"2026-01-04T10:20:00Z","status":"PAGO","canal":"WEB","valor":"30.00"}
+{"id_evento":"1008-1","id_pedido":1008,"sequencia":1,"operacao":"D","criado_em":"2026-01-04T10:20:00Z","status":"PAGO","canal":"APP","valor":"10.00"}
+{"id_evento":"1001-1","id_pedido":1001,"sequencia":1,"operacao":"I","criado_em":"2026-01-01T10:20:00Z","status":"PAGO","canal":"APP","valor":"100.00"}
+{"id_evento":"1003-1","id_pedido":1003,"sequencia":1,"operacao":"I","criado_em":"2026-01-02T10:20:00Z","status":"PAGO","canal":"WEB","valor":"40.00"}

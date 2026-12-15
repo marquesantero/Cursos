@@ -1,0 +1,117 @@
+[
+  {
+    "arquivo": "entrada/pedidos/l001/parte_01.jsonl",
+    "bytes": 926,
+    "sha256": "eb9411520338d400da1e9ad4a81fa5850880e368d96224826ad7b73b4cd6aed3"
+  },
+  {
+    "arquivo": "entrada/pedidos/l001/parte_02.jsonl",
+    "bytes": 300,
+    "sha256": "18e3678af32631431911839e9fddb62d6b94a1de76eb1f4013b03021f0716b07"
+  },
+  {
+    "arquivo": "entrada/pedidos/l002/parte_01.jsonl",
+    "bytes": 769,
+    "sha256": "46292f52d370490fda4ac3a7925f4de4b916023dec74dbfe6aa251ae4ef1c7bb"
+  },
+  {
+    "arquivo": "entrada/pedidos/l002/parte_02.jsonl",
+    "bytes": 454,
+    "sha256": "8f91447465dce981980e51744275444d500837301fca726abf254cec5b4d142f"
+  },
+  {
+    "arquivo": "entrada/pedidos/l003/parte_01.jsonl",
+    "bytes": 1062,
+    "sha256": "c5aa964679dee964a5b3c5afd25fb80fb1bd4a6f522bbc76816f4b5ec88b440c"
+  },
+  {
+    "arquivo": "formatos/avro/status.avro",
+    "bytes": 219,
+    "sha256": "695d08c8dde0694813bf7e6397e19b690517db114b2e3c53ecb7396a10b220c1"
+  },
+  {
+    "arquivo": "formatos/csv/estoque_01.csv",
+    "bytes": 41,
+    "sha256": "db69b3d76a96378dc9717db757e24d4d42cab6052ef88af12c2ce42123ef418d"
+  },
+  {
+    "arquivo": "formatos/csv/estoque_02.csv",
+    "bytes": 40,
+    "sha256": "32e7854d61c3b56a6d1c8fa0e3ff2f736e8af90ec682d85a0780608941ef4f78"
+  },
+  {
+    "arquivo": "formatos/csv_br/precos.csv",
+    "bytes": 41,
+    "sha256": "a8080381a337efae42aabdf989073b838bb7981a61af17acf055e9e60e4c1105"
+  },
+  {
+    "arquivo": "formatos/drift/01_normal.csv",
+    "bytes": 30,
+    "sha256": "fb4b9cefb3efa331ed89b24a789999fddaff068cf4dd9f8e45d00d11b38e64fa"
+  },
+  {
+    "arquivo": "formatos/drift/02_coluna_nova.csv",
+    "bytes": 40,
+    "sha256": "c5ad9b522a01d14321ab38cc120b0e2575038b35c21b0d9c522f66bb686942e0"
+  },
+  {
+    "arquivo": "formatos/gzip/precos.csv.gz",
+    "bytes": 61,
+    "sha256": "ffb010f05ff5b3be215a7010b0bef220a5d6dbf5449fd1f1d060fde102f622e6"
+  },
+  {
+    "arquivo": "formatos/json_multilinha/catalogo.json",
+    "bytes": 222,
+    "sha256": "2dd65d80ad45e77683bd93eb9b63ccdbe2f1975e23ac222aac0e8f9ef2722722"
+  },
+  {
+    "arquivo": "formatos/orc/produtos.orc",
+    "bytes": 610,
+    "sha256": "9d6d1ede822af54e17803a70646a601c7bcb1141e189a2ed2ba47296fa7df440"
+  },
+  {
+    "arquivo": "formatos/parquet/produtos.parquet",
+    "bytes": 1260,
+    "sha256": "c3b4002ea2c075a50e34c340ca60cfa079f1272254bfea2f7fd230c71d5a51ea"
+  },
+  {
+    "arquivo": "formatos/texto/transportadora.log",
+    "bytes": 88,
+    "sha256": "4bd875e47202cb64639949a91c43ad611572a94d4b4049665eb3990d366d84c4"
+  },
+  {
+    "arquivo": "formatos/tsv/canais.tsv",
+    "bytes": 44,
+    "sha256": "74d08cb85fcfd83a1a726a243d51158fc9614668c6124775af28e933915e3f9c"
+  },
+  {
+    "arquivo": "formatos/xml/entregas.xml",
+    "bytes": 228,
+    "sha256": "0e92ecdd780efcbeacc287dd9e258cce6726463ba8064892199a3da94bae0c72"
+  },
+  {
+    "arquivo": "incidentes/alteracao_l002/adicao_proibida.jsonl",
+    "bytes": 149,
+    "sha256": "d201b613acb019a124403534bada070a4d58430e583640d20faeeb65b33dc5de"
+  },
+  {
+    "arquivo": "pipeline/pedidos/01_baseline.json",
+    "bytes": 760,
+    "sha256": "b247c91eb487db6332d34707e110da6a3b8eb91746fd9b59af34d2f293c2cce2"
+  },
+  {
+    "arquivo": "pipeline/pedidos/02_mudancas.json",
+    "bytes": 618,
+    "sha256": "be053929f6b2c9b2172082da51b17e57544a16335320871a72f2dc40336315c5"
+  },
+  {
+    "arquivo": "pipeline/pedidos/03_atrasos.json",
+    "bytes": 756,
+    "sha256": "92a28ddc7bff0bd1a0199488b7c234aa38272622199079ca6ce1a3ed7c558bbd"
+  },
+  {
+    "arquivo": "pipeline/pedidos/04_expectations.json",
+    "bytes": 150,
+    "sha256": "728a57afe301624fbacf409851d4e35704e9b50dcbb0a5db7afda763984f7210"
+  }
+]

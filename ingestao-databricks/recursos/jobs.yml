@@ -1,0 +1,79 @@
+# Curso de ingestao SQL. Use um namespace exclusivo em cada target.
+resources:
+  jobs:
+    preparar_ingestao:
+      name: Curso SQL | Preparar schema e volume
+      parameters:
+      - &id001
+        name: catalogo
+        default: ${var.catalogo}
+      - &id002
+        name: esquema
+        default: ${var.esquema}
+      tasks:
+      - task_key: preparar
+        notebook_task:
+          notebook_path: ../laboratorios/00_preparar_ambiente.ipynb
+    ingestao_pedidos:
+      name: Curso SQL | Ingestao de pedidos
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      parameters:
+      - *id001
+      - *id002
+      - name: lote_id
+        default: l001
+      tasks:
+      - task_key: contexto
+        notebook_task:
+          notebook_path: ../laboratorios/05_contexto_job.ipynb
+        timeout_seconds: 300
+      - task_key: bronze
+        notebook_task:
+          notebook_path: ../laboratorios/10_bronze_pedidos.ipynb
+          base_parameters:
+            origem_path: '{{tasks.contexto.values.origem_path}}'
+        depends_on:
+        - task_key: contexto
+        timeout_seconds: 900
+        max_retries: 1
+        min_retry_interval_millis: 15000
+      - task_key: silver
+        notebook_task:
+          notebook_path: ../laboratorios/20_silver_pedidos.ipynb
+        depends_on:
+        - task_key: bronze
+        timeout_seconds: 900
+      - task_key: gold
+        notebook_task:
+          notebook_path: ../laboratorios/30_gold_receita.ipynb
+        depends_on:
+        - task_key: silver
+        timeout_seconds: 600
+      - task_key: auditoria
+        notebook_task:
+          notebook_path: ../laboratorios/40_auditoria.ipynb
+          base_parameters:
+            execucao: job-{{job.run_id}}
+            estado_bronze: '{{tasks.bronze.result_state}}'
+            estado_silver: '{{tasks.silver.result_state}}'
+            estado_gold: '{{tasks.gold.result_state}}'
+        depends_on:
+        - task_key: bronze
+        - task_key: silver
+        - task_key: gold
+        run_if: ALL_DONE
+        timeout_seconds: 600
+    master_ingestao:
+      name: Curso SQL | Master Run Job
+      parameters:
+      - name: lote_id
+        default: l001
+      max_concurrent_runs: 1
+      tasks:
+      - task_key: executar_fluxo
+        run_job_task:
+          job_id: ${resources.jobs.ingestao_pedidos.id}
+          job_parameters:
+            lote_id: '{{job.parameters.lote_id}}'

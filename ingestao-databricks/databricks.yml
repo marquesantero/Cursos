@@ -1,0 +1,41 @@
+# Curso de ingestao SQL. Use um namespace exclusivo em cada target.
+bundle:
+  name: curso_ingestao_sql
+include:
+- recursos/*.yml
+variables:
+  catalogo:
+    description: Catalogo Unity Catalog existente
+    default: workspace
+  esquema:
+    description: Schema isolado para o curso
+    default: curso_ingestao_dev
+  esquema_pyspark:
+    description: Schema isolado para a trilha PySpark
+    default: curso_ingestao_py_dev
+sync:
+  exclude:
+  - dados/**
+  - documentacao/**
+  - exercicios/**
+  - ferramentas/**
+  - orquestracao_notebooks/**
+  - Curso_Ingestao_Databricks_SQL.ipynb
+  - COMECE_AQUI.md
+targets:
+  dev:
+    default: true
+    mode: development
+    presets:
+      trigger_pause_status: PAUSED
+      jobs_max_concurrent_runs: 1
+      pipelines_development: false
+  homolog:
+    presets:
+      name_prefix: '[homolog] '
+      trigger_pause_status: PAUSED
+      jobs_max_concurrent_runs: 1
+      pipelines_development: false
+    variables:
+      esquema: curso_ingestao_homolog
+      esquema_pyspark: curso_ingestao_py_homolog

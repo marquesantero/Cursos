@@ -1,0 +1,81 @@
+resources:
+  jobs:
+    preparar_ingestao_pyspark:
+      name: Curso PySpark | Preparar schema e volume
+      parameters:
+      - name: catalogo
+        default: ${var.catalogo}
+      - name: esquema
+        default: ${var.esquema_pyspark}
+      tasks:
+      - task_key: preparar
+        notebook_task:
+          notebook_path: ../laboratorios/00_preparar_ambiente.ipynb
+    ingestao_pedidos_pyspark:
+      name: Curso PySpark | Ingestao hibrida de pedidos
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      parameters:
+      - name: catalogo
+        default: ${var.catalogo}
+      - name: esquema
+        default: ${var.esquema_pyspark}
+      - name: lote_id
+        default: l001
+      - name: fase
+        default: auto
+      - name: motor_merge
+        default: sql
+      - name: esquema_sql
+        default: ""
+      tasks:
+      - task_key: bronze
+        notebook_task:
+          notebook_path: ../laboratorios/pyspark/10_bronze_batch_pyspark.ipynb
+        timeout_seconds: 900
+      - task_key: silver
+        notebook_task:
+          notebook_path: ../laboratorios/pyspark/20_silver_cdc_pyspark.ipynb
+        depends_on:
+        - task_key: bronze
+        timeout_seconds: 1200
+      - task_key: gold
+        notebook_task:
+          notebook_path: ../laboratorios/30_gold_receita.ipynb
+        depends_on:
+        - task_key: silver
+        timeout_seconds: 900
+      - task_key: aceite
+        notebook_task:
+          notebook_path: ../laboratorios/pyspark/50_aceite_pyspark.ipynb
+        depends_on:
+        - task_key: gold
+        timeout_seconds: 900
+    master_ingestao_pyspark:
+      name: Curso PySpark | Master Run Job
+      max_concurrent_runs: 1
+      parameters:
+      - name: lote_id
+        default: l001
+      tasks:
+      - task_key: executar_fluxo
+        run_job_task:
+          job_id: ${resources.jobs.ingestao_pedidos_pyspark.id}
+          job_parameters:
+            lote_id: "{{job.parameters.lote_id}}"
+    autoloader_pyspark:
+      name: Curso PySpark | Auto Loader incremental
+      max_concurrent_runs: 1
+      parameters:
+      - name: catalogo
+        default: ${var.catalogo}
+      - name: esquema
+        default: ${var.esquema_pyspark}
+      - name: experimento
+        default: demo
+      tasks:
+      - task_key: autoloader
+        notebook_task:
+          notebook_path: ../laboratorios/pyspark/15_autoloader_pyspark.ipynb
+        timeout_seconds: 1200

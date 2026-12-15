@@ -1,0 +1,2 @@
+{"id_evento":"9001-1","id_pedido":9001,"sequencia":1,"operacao":"I","criado_em":"2026-01-02T10:20:00Z","status":"PAGO","canal":"APP","valor":"-6.00"}
+{"id_evento":"None-1","id_pedido":null,"sequencia":1,"operacao":"I","criado_em":"2026-01-02T10:20:00Z","status":"PAGO","canal":"APP","valor":"11.00"}

@@ -1,0 +1,5 @@
+{"id_evento":"1001-2","id_pedido":1001,"sequencia":2,"operacao":"U","criado_em":"2026-01-01T10:20:00Z","status":"PAGO","canal":"APP","valor":"120.00"}
+{"id_evento":"1002-2","id_pedido":1002,"sequencia":2,"operacao":"U","criado_em":"2026-01-01T10:20:00Z","status":"PAGO","canal":"WEB","valor":"80.00"}
+{"id_evento":"1003-2","id_pedido":1003,"sequencia":2,"operacao":"D","criado_em":"2026-01-02T10:20:00Z","status":"PAGO","canal":"WEB","valor":"40.00"}
+{"id_evento":"1006-1","id_pedido":1006,"sequencia":1,"operacao":"I","criado_em":"2026-01-03T10:20:00Z","status":"PAGO","canal":"APP","valor":"25.00","cupom":"OUTONO"}
+{"id_evento":"1001-1","id_pedido":1001,"sequencia":1,"operacao":"I","criado_em":"2026-01-01T10:20:00Z","status":"PAGO","canal":"APP","valor":"100.00"}

@@ -1,0 +1,17 @@
+# Curso de ingestao SQL. Use um namespace exclusivo em cada target.
+resources:
+  pipelines:
+    pipeline_pedidos:
+      name: Curso SQL | Auto Loader e AUTO CDC
+      catalog: ${var.catalogo}
+      schema: ${var.esquema}
+      serverless: true
+      continuous: false
+      development: false
+      edition: ADVANCED
+      libraries:
+      - file:
+          path: ../pipelines/pedidos.sql
+      configuration:
+        curso.pedidos_path: /Volumes/${var.catalogo}/${var.esquema}/landing/pipeline/pedidos/
+        spark.sql.session.timeZone: UTC
