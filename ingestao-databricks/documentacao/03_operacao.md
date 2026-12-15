@@ -2,9 +2,9 @@
 
 ## Contratos de execução
 
-O produtor fecha o lote com um manifesto e publica paths imutáveis. O `lote_id` é uma unidade de replay de arquivo. `execucao` é uma tentativa ou run. `id_pedido + sequencia` é a identidade de negócio de uma versão. No laboratório, o operador confere se o upload está completo antes do primeiro run, e o selo impede mudanças depois disso. Para produção, faça a primeira validação do selo contra um manifesto assinado/versionado e use um escritor por schema. A exclusão mútua deve incluir todos os jobs que escrevem no mesmo destino. A concorrência configurada no job não coordena escritores externos.
+Em produção, o produtor fecha o lote com um manifesto e publica caminhos imutáveis. Neste curso, o manifesto fornecido verifica os bytes das amostras; o selo do laboratório calcula uma assinatura sobre os pares arquivo e hash de linha observados pela Bronze. O `lote_id` é uma unidade de replay de arquivo. `execucao` é uma tentativa ou run. `id_pedido + sequencia` é a identidade de negócio de uma versão. No laboratório, o operador confere se o upload está completo antes do primeiro run, e o selo impede mudanças depois disso. Para produção, faça a primeira validação do selo contra um manifesto assinado/versionado e use um escritor por schema. A exclusão mútua deve incluir todos os jobs que escrevem no mesmo destino. A concorrência configurada no job não coordena escritores externos.
 
-Perda de compute durante Bronze, Silver ou Gold pode deixar etapas anteriores confirmadas. Uma transação Delta de tabela única não cobre o DAG todo. As etapas retomam a partir de chaves persistentes. No projeto, repetir o lote reusa o selo e as decisões gravadas, e a Gold reconstrói seu snapshot a partir do estado corrente.
+Perda de compute durante Bronze, Silver ou Gold pode deixar etapas anteriores confirmadas. Uma transação Delta de tabela única não cobre o DAG todo. As etapas retomam a partir de chaves persistentes. No projeto, repetir o lote reusa o selo e as decisões gravadas, e a Gold reconstrói seu snapshot após conferir que as decisões aceitas estão no ledger e que o estado corrente equivale à última versão registrada por pedido.
 
 ## Triagem de incidentes
 
@@ -12,7 +12,7 @@ Perda de compute durante Bronze, Silver ou Gold pode deixar etapas anteriores co
 |---|---|---|
 | Origem ausente | Path, volume, READ VOLUME e nome do lote | Confirmar o manifesto e a pasta. Publicar os arquivos faltantes antes da primeira tentativa. |
 | Assinatura mudou | `controle_lotes` e digest da origem | Congelar a entrada e reconciliar com o produtor. Restaurar a versão publicada ou criar novo lote para a correção aprovada. |
-| Bronze terminou e Silver falhou | Contagem em `decisoes_pedidos`, estado de tarefas | Revisar causa. Repetir o mesmo lote com os mesmos parâmetros. |
+| Bronze terminou e Silver falhou | Decisões, ledger, estado vigente e resultado das tarefas | Revisar em qual escrita parou. Repetir a Silver com o mesmo lote e executar a Gold depois da reconciliação do estado. |
 | Rejeição de schema | JSON e motivo na quarentena de operador | Corrigir contrato ou dados em ambiente de teste. Planejar novo lote. Proteger acesso ao payload. |
 | Conflito de versão | Chave, sequência e hash no ledger | Ir ao sistema de origem. Nunca substituir uma imagem vigente escolhendo um empate arbitrariamente. |
 | Gold fora de sincronia | `50_aceite_e_operacao`, histórico, contagens | Recalcular o snapshot após estabilizar Silver. Reconciliar o recorte e também os totais fora dele. |
@@ -22,7 +22,7 @@ Perda de compute durante Bronze, Silver ou Gold pode deixar etapas anteriores co
 
 - **Replay de entrega** usa o mesmo ID com o mesmo conteúdo. O laboratório espera zero novos efeitos de negócio após execução completa.
 - **Correção de dados** usa nova entrega e versão monotônica. Para corrigir o significado de uma versão histórica, trate a política com o dono da origem. O laboratório rejeita alteração da mesma versão.
-- **Backfill de Gold** produz um recorte completo para `REPLACE WHERE`. Guarde limites de data semiabertos e confira dias cobertos. Uma origem vazia pode deletar o recorte. O SQL de demonstração opera uma cópia.
+- **Backfill de Gold** produz um recorte completo para `REPLACE WHERE`. Guarde limites de data semiabertos e confira dias cobertos. Uma origem vazia pode deletar o recorte. O [notebook de backfill](../laboratorios/90_backfill_e_governanca.ipynb) opera uma cópia.
 - **Time travel** consulta uma versão retida. Escolha operações por versão e timestamp. `DESCRIBE HISTORY ... LIMIT n` mostra as últimas operações, inclusive de outras execuções. `RESTORE` é uma escrita nova e consumidores de CDF podem receber mudanças correspondentes. Valide retenção do log e dos arquivos da tabela.
 - **Auto Loader** usa estado para descobrir o que já foi processado. Um novo checkpoint define outra história de processamento. Um full refresh pode exigir que todos os arquivos necessários ainda existam. Execute primeiro em um ambiente isolado.
 
@@ -34,7 +34,7 @@ Perda de compute durante Bronze, Silver ou Gold pode deixar etapas anteriores co
 | l002 | 16 | 6 | 9 | 6 | 5 | 280,00 |
 | l003 | 23 | 7 | 12 | 8 | 6 | 230,00 |
 
-A Bronze guarda 8 linhas de 9 lidas no primeiro lote. O ledger guarda versões aceitas. Na Silver, duas exclusões permanecem fisicamente no final e não entram na Gold. `audit.versoes_atribuidas_ao_lote` no curso é uma contagem de atribuição histórica, não a métrica dos novos inserts de um run de repetição.
+A Bronze guarda 8 linhas de 9 lidas no primeiro lote. O ledger guarda versões aceitas. Na Silver, duas exclusões permanecem fisicamente no final e não entram na Gold. `auditoria_ingestao.versoes_atribuidas_ao_lote` registra o total histórico de versões que entraram pelo lote. Para medir novos inserts num replay, use as métricas da escrita daquela tentativa.
 
 ## Pacote de evidências para revisão
 
@@ -42,7 +42,7 @@ Guarde identificador do job/run, lote, versões Delta relevantes, resumo de qual
 
 ## Limpeza depois dos exercícios
 
-Pare o pipeline de laboratório, desabilite gatilhos e confirme o schema de teste utilizado. Para recursos do bundle, use `bundle summary` e revise o plano antes de `bundle destroy`. Em SQL, remova views antes das tabelas que as alimentam. Você pode manter os dados para retomar os exercícios. A remoção de um volume gerenciado também remove o acesso aos arquivos do volume. Trate essa remoção separadamente.
+Pare o pipeline de laboratório, desabilite gatilhos e confirme o schema de teste utilizado. Para recursos do bundle, use `bundle summary` e revise o plano antes de `bundle destroy`. Em SQL, remova views antes das tabelas que as alimentam. Você pode manter os dados para retomar os exercícios. A remoção de um volume gerenciado afeta seus arquivos. Trate essa remoção separadamente. Se rodou Auto Loader PySpark, pare a consulta antes de remover a tabela `py_stream_<experimento>` e as pastas do experimento. Se rodou a trilha declarativa, inspecione os objetos `pl_*` e remova os recursos correspondentes depois de registrar as evidências. [Gerenciar volumes](https://docs.databricks.com/aws/en/volumes/utility-commands).
 
 ```sql
 -- Adapte o nome do schema de laboratório. Execute só depois de registrar as evidências.
@@ -50,6 +50,7 @@ DROP VIEW IF EXISTS workspace.curso_ingestao_ui.quarentena_pedidos;
 DROP VIEW IF EXISTS workspace.curso_ingestao_ui.v_receita_consumo;
 DROP TABLE IF EXISTS workspace.curso_ingestao_ui.lab_copy_estoque;
 DROP TABLE IF EXISTS workspace.curso_ingestao_ui.lab_gold_backfill;
+DROP TABLE IF EXISTS workspace.curso_ingestao_ui.lab_cdf_ingestao;
 -- Revise individualmente bronze_pedidos, decisoes_pedidos, silver_eventos,
 -- silver_pedidos, gold_receita_diaria, controle_lotes e auditoria_ingestao.
 ```

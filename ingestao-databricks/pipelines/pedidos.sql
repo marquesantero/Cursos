@@ -13,7 +13,8 @@ FROM STREAM READ_FILES(
 
 CREATE OR REFRESH STREAMING TABLE pl_eventos_pedidos (
   CONSTRAINT chave_presente EXPECT (
-    id_pedido IS NOT NULL AND id_pedido > 0 AND sequencia IS NOT NULL AND sequencia > 0
+    id_evento IS NOT NULL AND id_evento <> ''
+    AND id_pedido IS NOT NULL AND id_pedido > 0 AND sequencia IS NOT NULL AND sequencia > 0
   ) ON VIOLATION DROP ROW,
   CONSTRAINT contrato_pedido EXPECT (
     operacao IS NOT NULL AND operacao IN ('I', 'U', 'D')
@@ -22,9 +23,10 @@ CREATE OR REFRESH STREAMING TABLE pl_eventos_pedidos (
     AND status IS NOT NULL AND status IN ('PAGO', 'PENDENTE', 'CANCELADO', 'ESTORNADO')
     AND _rescued_data IS NULL
   ) ON VIOLATION DROP ROW
-) AS SELECT id_evento, id_pedido, sequencia, operacao,
-            TRY_CAST(criado_em AS TIMESTAMP) AS criado_em, status, canal,
-            TRY_CAST(valor AS DECIMAL(18,2)) AS valor, _rescued_data
+) AS SELECT TRIM(id_evento) AS id_evento, id_pedido, sequencia, UPPER(operacao) AS operacao,
+            TRY_CAST(criado_em AS TIMESTAMP) AS criado_em, UPPER(status) AS status, UPPER(canal) AS canal,
+            CASE WHEN valor RLIKE '^-?[0-9]+([.][0-9]{1,2})?$'
+                 THEN TRY_CAST(valor AS DECIMAL(18,2)) END AS valor, _rescued_data
 FROM STREAM(pl_bronze_pedidos);
 
 CREATE OR REFRESH STREAMING TABLE pl_pedidos_scd1

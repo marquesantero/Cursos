@@ -4,14 +4,14 @@ A trilha usa os mesmos arquivos e o mesmo contrato do curso. O lote é imutável
 
 ## 1. Primeiro contato com DataFrames
 
-Leia o notebook `20_silver_cdc_pyspark` ao lado de `20_silver_pedidos`. Execute a Bronze SQL e depois a Silver PySpark no schema indicado abaixo. Siga as etapas da leitura até a reconciliação do estado.
+Comece pelo roteiro da seção seguinte, que prepara o schema e carrega os arquivos. Na Silver, leia `20_silver_cdc_pyspark` ao lado de `20_silver_pedidos`. Você pode alimentá-la com a Bronze PySpark ou com a Bronze SQL, desde que use o mesmo schema e os mesmos lotes.
 
 - `select` e `withColumn` descrevem projeções e novas colunas. `where` filtra linhas e `join` cruza DataFrames.
 - `groupBy(...).agg(...)` conta imagens distintas por versão. `Window.partitionBy(...).orderBy(...)` escolhe uma linha dentro de cada chave com ordem explícita.
 - `count`, `first` e `show` disparam execução. Neste laboratório, `first` traz apenas a linha agregada do selo ao driver.
 - `merge_dataframe` grava só as mudanças necessárias. No modo `sql`, a fonte já está pronta em um DataFrame e passa por uma view temporária para o MERGE. No modo `delta_api`, o DataFrame é passado a `DeltaTable.merge` diretamente.
 
-Use um notebook Python com compute Databricks recente com suporte a PySpark 4, VARIANT e Delta. A rota serverless usa `motor_merge=sql` por padrão. Para a alternativa `delta_api`, confirme no compute se `DeltaTable.forName` e `merge` estão disponíveis antes de executar. O notebook verifica o acesso à API antes de gravar. [Funções PySpark](https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/functions.html) · [MERGE em Delta](https://docs.databricks.com/aws/en/delta/tutorial) · [Serverless](https://docs.databricks.com/aws/en/compute/serverless/limitations).
+Use um notebook Python com compute Databricks recente com suporte a PySpark 4, VARIANT e Delta. A rota serverless usa `motor_merge=sql` por padrão. Para a alternativa `delta_api`, use compute com suporte a `delta.tables.DeltaTable.forName` e `merge`. No serverless, confirme as APIs compatíveis com Spark Connect para o seu ambiente antes de trocar o motor. O notebook verifica o acesso à API antes de gravar. [Funções PySpark](https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/functions.html) · [MERGE em Delta](https://docs.databricks.com/aws/en/delta/tutorial) · [Serverless](https://docs.databricks.com/aws/en/compute/serverless/limitations).
 
 ## 2. Rodar no Workspace
 
@@ -19,7 +19,7 @@ Use um notebook Python com compute Databricks recente com suporte a PySpark 4, V
 2. Prepare `workspace.curso_ingestao_py_ui` com `00_preparar_ambiente`. Ajuste o catálogo para o que a sua conta permite. Envie os mesmos lotes de `dados/entrada/pedidos/` ao volume `landing`, seguindo o [roteiro Workspace](01_workspace.md). O schema deve começar com `curso_ingestao_py`. Use um schema exclusivo para cada experiência e um escritor por vez.
 3. Em cada notebook use o mesmo catálogo e schema. Execute `10_bronze_batch_pyspark`, `20_silver_cdc_pyspark`, `30_gold_receita` e `50_aceite_pyspark` em ordem. Os três primeiros recebem `lote_id`. O aceite detecta a fase esperada pelo maior lote selado ou aceita `fase` explícita.
 4. Faça uma passagem completa com `l001`, depois `l002` e, por fim, `l003`. Confira o aceite após cada lote. Para usar a Bronze SQL, informe também `origem_path` com o caminho da pasta do lote e barra final.
-5. No Lakeflow Jobs, crie um DAG com quatro tarefas Notebook e as mesmas dependências. Configure os parâmetros do job `catalogo`, `esquema`, `lote_id`, `fase=auto` e `motor_merge=sql`. Defina concorrência máxima 1 e mantenha a fila ativa. Para um job mestre, use uma tarefa **Run Job** que passe `lote_id={{job.parameters.lote_id}}` ao DAG filho.
+5. No Lakeflow Jobs, crie um DAG com quatro tarefas Notebook e as mesmas dependências. Configure os parâmetros do job `catalogo`, `esquema`, `lote_id`, `fase=auto` e `motor_merge=sql`. Para comparar dois fluxos em Jobs, acrescente `esquema_sql` com o nome do schema SQL de laboratório já na mesma fase. Defina concorrência máxima 1 e mantenha a fila ativa. Para um job mestre, use uma tarefa **Run Job** que passe `lote_id={{job.parameters.lote_id}}` ao DAG filho.
 
 O exemplo de notebook mestre e filho do [roteiro Workspace](01_workspace.md) continua servindo para estudar `dbutils.notebook.run`. Na rota por DAG, cada tarefa recebe parâmetros do job e lê tabelas persistentes no Unity Catalog. Os DataFrames e views temporárias ficam na sessão que os criou.
 
@@ -43,8 +43,8 @@ O job mestre encaminha o lote e o filho mantém seus próprios parâmetros de ca
 ## 4. Cinco verificações de aceite
 
 1. **Reconciliação.** A receita acumulada deve avançar de 195,00 para 280,00 e depois 230,00. Confira também 8, 16 e 23 linhas Bronze acumuladas e 3, 6 e 7 rejeitadas. Uma soma correta pode esconder perdas compensadas.
-2. **Paridade.** Após cada lote, preencha `esquema_sql` em `50_aceite_pyspark`. A comparação usa `exceptAll` nos dois sentidos para conferir estado, versões, Gold e distribuição de decisões por lote. Caminhos e timestamps operacionais ficam fora da comparação do contrato. No lote l002, confirme duas decisões de conflito no lote para 1005/2 e uma decisão de replay. No l003, confirme o conflito histórico de 1001/1.
-3. **Reparo.** Em schema descartável, rode a Silver até registrar as decisões de l002 e interrompa antes de recompor o estado. Execute o notebook inteiro com o mesmo lote. As decisões persistidas orientam a retomada. Recalcule Gold e confira o aceite l002.
+2. **Paridade.** Após cada lote, preencha `esquema_sql` em `50_aceite_pyspark`. A comparação usa `exceptAll` nos dois sentidos para conferir estado, versões, Gold e a decisão de cada linha, identificada pelo lote, nome de arquivo e hash. O caminho completo e os timestamps operacionais ficam fora da comparação do contrato. No lote l002, confirme duas decisões de conflito no lote para 1005/2 e uma decisão de replay. No l003, confirme o conflito histórico de 1001/1.
+3. **Reparo.** Em schema descartável, complete l001 e carregue a Bronze de l002. Na Silver PySpark de l002, execute somente até a seção 03, que grava as decisões. Em uma sessão separada, tente executar a Gold de l002 e observe o bloqueio. Em seguida execute a Silver inteira com o mesmo lote. Recalcule a Gold e confira o aceite l002.
 4. **Replay.** Depois de l003, reaplique l002 e rode o aceite com `fase=l003`. A receita fica em 230,00. Os tombstones 1003/2 e 1008/1 continuam no estado. A publicação Gold depende da validação da Silver.
 5. **Incidente na origem.** Em um schema descartável, use a amostra de incidente para alterar um lote selado conforme o [roteiro de operação](03_operacao.md). A próxima Bronze deve rejeitar a alteração. Use uma nova identidade de entrega para uma correção deliberada da origem.
 

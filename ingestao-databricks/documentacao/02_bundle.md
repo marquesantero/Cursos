@@ -46,6 +46,8 @@ databricks bundle run -t dev --profile curso --params lote_id=l002 ingestao_pedi
 databricks bundle run -t dev --profile curso --params lote_id=l003 master_ingestao
 ```
 
+Após cada run SQL, abra [50_aceite_e_operacao](../laboratorios/50_aceite_e_operacao.ipynb) no Workspace e informe o catálogo do target, `esquema=curso_ingestao_dev` e a fase recém-aplicada. Se usar outro target, use o schema desse target. Confira 195,00, 280,00 e 230,00. Ao reaplicar l002 depois de l003, mantenha `fase=l003`.
+
 Os defaults do job vêm de `${var.catalogo}` e `${var.esquema}` no deploy. `--params lote_id=...` vale para o run. A tarefa `bronze` recebe `{{tasks.contexto.values.origem_path}}`, avaliado no Jobs. No notebook, o SQL lê `:origem_path`. Se precisar mudar o catálogo por target, defina a variável do bundle e mantenha os mesmos valores em `validate`, `deploy`, `run` e no envio dos dados. Para uma variante configurada na CLI, use `--var catalogo=seu_catalogo`.
 
 [Comandos de bundle](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands) · [Parâmetros em bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/job-parameters) · [Comandos de arquivos](https://docs.databricks.com/aws/en/dev-tools/cli/reference/fs-commands).
@@ -69,14 +71,14 @@ python3 ferramentas/enviar_dados.py --profile curso --catalogo workspace --esque
 databricks bundle run -t dev --profile curso pipeline_pedidos
 ```
 
-O comando anterior carrega os quatro arquivos antes da atualização. Para estudar microincrementos, carregue um arquivo de cada vez pelo Catalog Explorer e execute o pipeline entre uploads. A configuração `curso.pedidos_path` é estrutural e fixa por target. Parâmetros de pipeline com `:nome` são outra interface e dependem da disponibilidade documentada. Neste exemplo, mantenha o caminho e o checkpoint associados à mesma fonte.
+O comando anterior carrega os quatro arquivos antes da atualização. Para estudar microincrementos, carregue um arquivo de cada vez pelo Catalog Explorer e execute o pipeline entre uploads. A configuração `curso.pedidos_path` é fixa por target e usa a interpolação de configuração do Spark no código SQL do pipeline. Databricks também oferece parâmetros SQL nomeados configuráveis por atualização. Neste exemplo, mantenha o caminho e o checkpoint associados à mesma fonte. [Parâmetros de pipelines](https://docs.databricks.com/aws/en/ldp/parameters?language=SQL).
 
 ## 6. Promover mudanças com controle
 
 1. Em uma branch, altere somente o SQL e a configuração do recurso que precisa mudar. Revise a compatibilidade de colunas no downstream.
 2. Rode verificações locais, `bundle validate`, e faça o teste em dev com os três lotes e uma reaplicação. Verifique Runtime, tarefas e saídas de aceite.
-3. Deploy em `homolog` com outro schema após provisionamento. Rode a aceitação e compare decisões e totais. Em conta Free, consulte o limite de pipelines e mantenha apenas as instâncias de que precisa.
+3. Deploy em `homolog` com outro schema após provisionamento. Rode a aceitação e compare decisões e totais. Na Free Edition, o pipeline implantado em outro target pode disputar a cota de pipelines ativos com dev. Se necessário, faça a promoção dos jobs e dos notebooks, e teste a prática declarativa em um target por vez.
 4. Em produção, execute o deploy por identidade de CI autorizada. Prefira OAuth M2M ou federação de identidade conforme o ambiente. Proteja o pipeline de deploy e a revisão das mudanças. Separe o deploy da execução de um backfill.
 5. Para reverter código, faça deploy do commit anterior depois de avaliar compatibilidade com dados já escritos. Reverter código não reverte automaticamente tabelas, checkpoints ou efeitos externos. `bundle destroy` remove recursos gerenciados pelo bundle no target. Tabelas e volumes criados pelo notebook de preparação devem ter limpeza avaliada à parte. Abra o resumo antes de operar recursos persistentes.
 
-[CI/CD com bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/ci-cd) · [Modos de deploy](https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes) · [Limites Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
+[CI/CD com bundles](https://docs.databricks.com/aws/en/dev-tools/ci-cd) · [Modos de deploy](https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes) · [Limites Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).

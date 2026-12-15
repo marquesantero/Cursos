@@ -59,7 +59,7 @@ Configure as tarefas com os nomes `contexto`, `bronze`, `silver`, `gold`, `audit
 
 ### Solução 13 — Escolher a forma de mestre
 
-Use Jobs para uma cadeia de produção com janela, dependências, observabilidade e recuperação. Use `dbutils.notebook.run` como ferramenta de invocação imperativa quando o fluxo realmente precisa abrir notebooks dinamicamente. O filho devolve JSON pequeno e grava evidências duráveis em Delta. Use Run Job para composição entre dois jobs com grafos e parâmetros versionados.
+Use Jobs para uma cadeia de produção com janela, dependências, observabilidade e recuperação. Use `dbutils.notebook.run` como ferramenta de invocação imperativa quando o fluxo realmente precisa abrir notebooks dinamicamente. O filho consulta as decisões já persistidas em Delta e devolve um JSON pequeno com as contagens. Use Run Job para composição entre dois jobs com grafos e parâmetros versionados.
 
 ### Solução 14 — Task value literal
 
@@ -71,7 +71,7 @@ Com só `01_baseline.json`, a Bronze declarativa lê cinco eventos. A repetiçã
 
 ### Solução 16 — Snapshots e exclusões implícitas
 
-Compare snapshots de mesma cobertura e confirme completude antes de interpretar uma ausência como delete. Armazene a versão, a hora da origem e os critérios de recorte. Um snapshot filtrado para uma região não pode remover chaves das outras regiões. AUTO CDC FROM SNAPSHOT segue o modelo de snapshots completos em sequência. Preserve fontes para refazer a comparação.
+Compare snapshots de mesma cobertura e confirme completude antes de interpretar uma ausência como delete. Armazene a versão, a hora da origem e os critérios de recorte. Um snapshot filtrado para uma região não pode remover chaves das outras regiões. AUTO CDC FROM SNAPSHOT compara snapshots completos em sequência. Na interface SQL do pipeline, use `WITH VERSION` para selecionar a próxima versão a cada atualização. Preserve as fontes para refazer a comparação.
 
 ### Solução 17 — ERP e API
 
@@ -91,7 +91,7 @@ Use verificação local dos dados, validação de bundle e smoke test no ambient
 
 ### Solução 21 — Aceite do projeto
 
-A após l003 tem 8 registros no estado, dos quais 6 ativos, 12 versões no ledger, 23 linhas Bronze e 7 rejeições. O total da Gold é 230,00. Reaplicar l002 não diminui as sequências aplicadas e não ressuscita nenhum tombstone. O último estado de 1002 continua ESTORNADO. No notebook 50, use `fase=l003` após esse replay.
+Após l003, a Silver tem 8 registros no estado, dos quais 6 ativos, 12 versões no ledger, 23 linhas Bronze e 7 rejeições. O total da Gold é 230,00. Reaplicar l002 não diminui as sequências aplicadas e não ressuscita nenhum tombstone. O último estado de 1002 continua ESTORNADO. No notebook 50, use `fase=l003` após esse replay.
 
 ```sql
 SELECT COUNT(*) AS fisicos, COUNT_IF(NOT excluido) AS ativos,
