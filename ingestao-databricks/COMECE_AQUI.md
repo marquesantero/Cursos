@@ -14,6 +14,8 @@ Abra `Curso_Ingestao_Databricks_SQL.ipynb` para estudar a teoria, executar os ex
 
 O projeto central usa serverless, Unity Catalog, Delta e SQL. Há trechos curtos de Python para publicar task values e demonstrar a chamada entre notebooks. Pipeline, conectores externos e governança avançada são tratados com requisitos próprios. Use o schema de cada frente e mantenha as origens de treinamento congeladas por lote.
 
+- [Laboratórios de formatos e COPY INTO](documentacao/01_workspace.md#5-praticar-com-formatos-e-copy-into) mostram como enviar os arquivos pelo Catalog Explorer ou pela CLI.
+- [Notebook de backfill e governança](laboratorios/90_backfill_e_governanca.ipynb) recompõe uma janela em cópia isolada após a Gold.
 - `documentacao/03_operacao.md` trata falhas, reprocessamento, suporte e limpeza.
 - `exercicios/Gabaritos.md` traz soluções e critérios de aceite para o projeto.
 - `ferramentas/conferir_dados.py` confere hashes e calcula o gabarito esperado localmente.

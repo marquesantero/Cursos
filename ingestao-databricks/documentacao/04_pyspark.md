@@ -33,12 +33,12 @@ databricks bundle deploy -t dev --profile curso
 databricks bundle run -t dev --profile curso preparar_ingestao_pyspark
 python3 ferramentas/enviar_dados.py --profile curso --catalogo workspace --esquema curso_ingestao_py_dev --grupo entrada
 
-databricks bundle run -t dev --profile curso ingestao_pedidos_pyspark -- --lote_id=l001
-databricks bundle run -t dev --profile curso ingestao_pedidos_pyspark -- --lote_id=l002
-databricks bundle run -t dev --profile curso master_ingestao_pyspark -- --lote_id=l003
+databricks bundle run -t dev --profile curso --params lote_id=l001 ingestao_pedidos_pyspark
+databricks bundle run -t dev --profile curso --params lote_id=l002 ingestao_pedidos_pyspark
+databricks bundle run -t dev --profile curso --params lote_id=l003 master_ingestao_pyspark
 ```
 
-O job mestre encaminha o lote e o filho mantém seus próprios parâmetros de catálogo, schema e motor de escrita. Para comparar com a trilha SQL, rode o job filho com `--esquema_sql=curso_ingestao_dev` no mesmo catálogo. Os dois schemas precisam estar na mesma fase. Para mudar o schema PySpark no deploy, configure a variável de bundle `esquema_pyspark` e use o mesmo nome no upload. [Parâmetros de jobs em bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/job-parameters).
+O job mestre encaminha o lote e o filho mantém seus próprios parâmetros de catálogo, schema e motor de escrita. Para comparar com a trilha SQL no mesmo catálogo, passe os dois parâmetros separados por vírgula, como em `databricks bundle run -t dev --profile curso --params lote_id=l003,esquema_sql=curso_ingestao_dev ingestao_pedidos_pyspark`. Os dois schemas precisam estar na mesma fase. Para mudar o schema PySpark no deploy, configure a variável de bundle `esquema_pyspark` e use o mesmo nome no upload. [Parâmetros de jobs em bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/job-parameters).
 
 ## 4. Cinco verificações de aceite
 

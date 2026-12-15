@@ -29,7 +29,7 @@ databricks bundle summary -t dev --profile curso
 databricks bundle deploy -t dev --profile curso
 ```
 
-Revise nome, target, recursos, origem do código e identidade depois de validar. Um schema YAML válido não comprova permissões ou que o SQL compila na sua versão do motor. Em Free Edition, consulte os limites atuais antes de usar dois pipelines ativos. O curso usa um pipeline disparado manualmente e jobs sem agenda automática.
+Revise nome, target, recursos, origem do código e identidade depois de validar. Um schema YAML válido não comprova permissões ou que o SQL compila na sua versão do motor. O deploy inclui a definição do pipeline opcional. Os jobs não têm agenda automática e o pipeline é disparado manualmente. Confira os requisitos da seção 5. Se a conta não permitir criar os recursos do bundle, use o [roteiro no Workspace](01_workspace.md) para executar os notebooks.
 
 ## 3. Preparar e carregar arquivos
 
@@ -50,7 +50,19 @@ Os defaults do job vêm de `${var.catalogo}` e `${var.esquema}` no deploy. `--pa
 
 [Comandos de bundle](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands) · [Parâmetros em bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/job-parameters) · [Comandos de arquivos](https://docs.databricks.com/aws/en/dev-tools/cli/reference/fs-commands).
 
-## 4. Rodar o pipeline declarativo
+### Laboratórios complementares no schema do bundle
+
+Se for rodar os laboratórios de formatos, use o mesmo schema no upload e nos notebooks:
+
+```bash
+python3 ferramentas/enviar_dados.py --profile curso --catalogo workspace --esquema curso_ingestao_dev --grupo formatos
+```
+
+Abra [06_ler_formatos](../laboratorios/06_ler_formatos.ipynb) com `raiz=/Volumes/workspace/curso_ingestao_dev/landing/formatos/`. Em [07_copy_into](../laboratorios/07_copy_into.ipynb), informe `catalogo=workspace` e `esquema=curso_ingestao_dev`. Depois da Gold, use esses mesmos parâmetros em [90_backfill_e_governanca](../laboratorios/90_backfill_e_governanca.ipynb) para testar o reprocessamento.
+
+## 5. Rodar o pipeline declarativo opcional
+
+O pipeline usa Unity Catalog e serverless na edição `ADVANCED` de Lakeflow, com AUTO CDC e expectations. A documentação da Free Edition prevê uma cota de um pipeline ativo por tipo. Confira a região, a cota e as permissões da sua conta antes de executar esta prática opcional. [Requisitos de pipelines serverless](https://docs.databricks.com/aws/en/ldp/serverless) · [Limites da Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
 
 ```bash
 python3 ferramentas/enviar_dados.py --profile curso --catalogo workspace --esquema curso_ingestao_dev --grupo pipeline
@@ -59,7 +71,7 @@ databricks bundle run -t dev --profile curso pipeline_pedidos
 
 O comando anterior carrega os quatro arquivos antes da atualização. Para estudar microincrementos, carregue um arquivo de cada vez pelo Catalog Explorer e execute o pipeline entre uploads. A configuração `curso.pedidos_path` é estrutural e fixa por target. Parâmetros de pipeline com `:nome` são outra interface e dependem da disponibilidade documentada. Neste exemplo, mantenha o caminho e o checkpoint associados à mesma fonte.
 
-## 5. Promover mudanças com controle
+## 6. Promover mudanças com controle
 
 1. Em uma branch, altere somente o SQL e a configuração do recurso que precisa mudar. Revise a compatibilidade de colunas no downstream.
 2. Rode verificações locais, `bundle validate`, e faça o teste em dev com os três lotes e uma reaplicação. Verifique Runtime, tarefas e saídas de aceite.

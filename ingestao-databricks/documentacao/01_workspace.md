@@ -4,7 +4,7 @@ Para executar a Bronze e a Silver com DataFrames, siga o roteiro complementar de
 
 ## 1. Importar e preparar
 
-1. Crie uma pasta de trabalho no workspace. Importe `00_preparar_ambiente`, `05_contexto_job`, `10_bronze_pedidos`, `20_silver_pedidos`, `30_gold_receita`, `40_auditoria` e `50_aceite_e_operacao`. Garanta a linguagem padrão SQL nos notebooks SQL e Python em `05_contexto_job`.
+1. Crie uma pasta de trabalho no workspace. Importe `00_preparar_ambiente`, `05_contexto_job`, `10_bronze_pedidos`, `20_silver_pedidos`, `30_gold_receita`, `40_auditoria` e `50_aceite_e_operacao`. Defina Python como linguagem padrão de `05_contexto_job` e SQL para os demais notebooks dessa lista.
 2. Conecte compute de notebook serverless. O roteiro pressupõe suporte a `VARIANT`, SQL scripting e marcadores em DDL, conforme Databricks SQL ou Runtime recente equivalente a DBR 18.0+. Os casos de SQL Warehouse puro funcionam quando a linguagem padrão e cada célula são SQL. O passo de task values usa compute de notebook com Python.
 3. Pelo menu de edição do notebook ou pelo controle de parâmetros, crie widgets de texto `catalogo=workspace`, `esquema=curso_ingestao_ui`. Use o catálogo autorizado no seu workspace.
 4. Execute `00_preparar_ambiente` na ordem. Confirme o volume `workspace.curso_ingestao_ui.landing`. Permissão de criar schema e volume varia por conta. Se outra pessoa cria o schema, ela pode preparar o volume ou delegar as permissões necessárias.
@@ -63,7 +63,23 @@ Execute com **Run now with different parameters**, variando `lote_id`. Rode o ac
 
 [Tarefas Run Job](https://docs.databricks.com/aws/en/jobs/tasks/run-job) · [Orquestração de notebooks](https://docs.databricks.com/aws/en/notebooks/notebook-workflows).
 
-## 5. Adicionar a trilha declarativa
+## 5. Praticar com formatos e COPY INTO
+
+Envie a árvore `dados/formatos/` para `landing/formatos/` no volume do schema selecionado. Use o Catalog Explorer ou, se já autenticou a CLI conforme o [roteiro do bundle](02_bundle.md), execute este comando na pasta do curso:
+
+```bash
+python3 ferramentas/enviar_dados.py --profile curso --catalogo workspace --esquema curso_ingestao_ui --grupo formatos
+```
+
+Em [06_ler_formatos](../laboratorios/06_ler_formatos.ipynb), aponte o widget `raiz` para `/Volumes/workspace/curso_ingestao_ui/landing/formatos/` ou para o caminho correspondente ao seu schema. Em [07_copy_into](../laboratorios/07_copy_into.ipynb), use os mesmos widgets `catalogo` e `esquema` do preparo. O notebook deriva o caminho da subpasta `landing/formatos/csv/`. Rode a validação, a primeira carga e a repetição do mesmo conjunto de arquivos.
+
+## 6. Reprocessar uma janela depois da Gold
+
+Abra [90_backfill_e_governanca](../laboratorios/90_backfill_e_governanca.ipynb) depois de publicar a Gold. Use os widgets do schema que contém sua Silver e sua Gold. O laboratório recompõe a janela em uma cópia isolada e compara os dois lados com `EXCEPT ALL`.
+
+## 7. Adicionar a trilha declarativa opcional
+
+O pipeline usa Unity Catalog e serverless na edição `ADVANCED` de Lakeflow, com AUTO CDC e expectations. A documentação da Free Edition prevê uma cota de um pipeline ativo por tipo. Confira a região, a cota e as permissões da sua conta antes de executar esta prática opcional. [Requisitos de pipelines serverless](https://docs.databricks.com/aws/en/ldp/serverless) · [Limites da Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
 
 Envie `dados/pipeline/pedidos/` para `landing/pipeline/pedidos/`. Para observar progresso, comece com `01_baseline.json`; carregue os demais em ordem e dispare uma atualização a cada adição. Na interface, crie um pipeline Lakeflow Spark Declarative Pipelines com destino no mesmo schema do curso ou em outro schema isolado. Use modo triggered, serverless, edição habilitada para AUTO CDC e expectations, e aponte para o arquivo `pipelines/pedidos.sql` como fonte. Você pode importá-lo como fonte SQL no workspace ou criar um arquivo SQL do pipeline com esse conteúdo. Em Configuration do pipeline defina `curso.pedidos_path` como o caminho do volume até a pasta `pedidos/` e `spark.sql.session.timeZone` como `UTC`.
 
