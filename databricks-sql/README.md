@@ -1,5 +1,7 @@
 # Databricks SQL na prática
 
+**Nível avançado.** Voltado a quem já escreve consultas com `SELECT`, `WHERE`, `JOIN`, `GROUP BY` e CTEs e tem noções de funções de janela.
+
 Curso em português com 16 módulos, 25 exercícios comentados e um projeto final. Um comércio eletrônico fictício conecta as consultas analíticas aos laboratórios de Delta Lake, CDC, desempenho e Unity Catalog.
 
 [**Ler o notebook**](Curso_Databricks_SQL.ipynb) · [**Baixar o arquivo .ipynb**](https://raw.githubusercontent.com/marquesantero/Cursos/main/databricks-sql/Curso_Databricks_SQL.ipynb)
@@ -11,7 +13,7 @@ Curso em português com 16 módulos, 25 exercícios comentados e um projeto fina
 3. Antes dos laboratórios com tabelas persistentes, confira o catálogo e o schema exclusivo de laboratório na **seção 9.01**.
 4. Confira os pré-requisitos dos modelos opcionais antes de copiar seu SQL para uma célula executável.
 
-O percurso executável foi testado na **Databricks Free Edition**. É recomendável saber `SELECT`, `JOIN`, `GROUP BY`, CTEs e o básico de funções de janela. O notebook inclui os resultados esperados e suas interpretações em texto.
+O percurso executável foi testado na **Databricks Free Edition**. O notebook inclui os resultados esperados e suas interpretações em texto.
 
 [Importação de notebooks no Databricks](https://docs.databricks.com/aws/en/notebooks/notebook-export-import) · [Limitações da Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)
 
