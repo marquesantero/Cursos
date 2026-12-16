@@ -10,7 +10,7 @@ Curso em português com 16 módulos, 25 exercícios comentados e um projeto fina
 
 1. Abra o Databricks e importe o arquivo na área **Workspace → Import**. Confirme **SQL** como linguagem do notebook.
 2. Conecte o compute e execute o **módulo 0** para criar a base. Mantenha a mesma sessão durante os exercícios.
-3. Antes dos laboratórios com tabelas persistentes, confira o catálogo e o schema exclusivo de laboratório na **seção 9.01**.
+3. Antes dos laboratórios com tabelas persistentes, configure e confirme o catálogo e o schema exclusivo nas **seções 0.13 a 0.15**.
 4. Confira os pré-requisitos dos modelos opcionais antes de copiar seu SQL para uma célula executável.
 
 O percurso executável foi testado na **Databricks Free Edition**. O notebook inclui os resultados esperados e suas interpretações em texto.
