@@ -1,0 +1,32 @@
+name: Propor um novo curso
+description: Apresente uma ideia de curso ou indique um material seu que gostaria de incluir na coleção.
+title: "[Novo curso] "
+labels:
+  - enhancement
+body:
+  - type: input
+    id: titulo
+    attributes:
+      label: Título ou tema do curso
+      placeholder: "Análise de dados com SQL"
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Para quem é o curso e o que a pessoa vai conseguir fazer ao terminar?
+      description: Se já souber, indique o nível, os pré-requisitos e um exemplo de atividade final.
+    validations:
+      required: true
+  - type: textarea
+    id: estrutura
+    attributes:
+      label: Como você imagina as aulas e as práticas?
+      description: Esboce os módulos, a ordem sugerida e o ambiente necessário. Se já tem material público, pode compartilhar o link.
+    validations:
+      required: true
+  - type: textarea
+    id: fontes
+    attributes:
+      label: Fontes, créditos e permissões de publicação
+      description: Se já houver textos, códigos ou dados de terceiros previstos, indique a origem e a licença ou autorização aplicável.
