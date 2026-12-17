@@ -19,8 +19,7 @@ Cursos práticos em português para aprender um tema com exemplos executáveis, 
 
 Este README é o índice geral. Cada curso tem uma pasta própria, com um README que reúne o objetivo, os pré-requisitos, o material e o passo a passo para executar as práticas. A pasta pode incluir notebooks, scripts, dados de exemplo ou configurações, conforme o curso.
 
-Ao adicionar um curso, publique o material em uma nova pasta e crie uma entrada no catálogo com o nome, uma descrição breve e o link para essa pasta.
-
 ## Como contribuir
 
-Encontrou uma instrução difícil de seguir ou tem uma ideia de exemplo? Abra uma [issue](https://github.com/marquesantero/Cursos/issues/new/choose) e indique o curso e o módulo. Para enviar uma correção ou propor um novo curso, consulte o [guia de contribuição](CONTRIBUTING.md). Ele explica onde editar, como validar a mudança e o que colocar no pull request.
+- **Para melhorar um curso existente**, abra uma [issue](https://github.com/marquesantero/Cursos/issues/new/choose) ou envie a correção seguindo o [guia de contribuição](CONTRIBUTING.md).
+- **Para adicionar um curso**, veja [como incluir seu material na coleção](CONTRIBUTING.md#adicione-um-curso-à-coleção). Você pode [propor a ideia](https://github.com/marquesantero/Cursos/issues/new?template=novo-curso.yml) ou abrir um pull request se já tiver o material pronto.
