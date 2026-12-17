@@ -1,0 +1,26 @@
+name: Sugestão de melhoria
+description: Proponha uma explicação, um exemplo, um exercício ou um curso.
+title: "[Sugestão] "
+labels:
+  - enhancement
+body:
+  - type: input
+    id: local
+    attributes:
+      label: Curso, módulo ou tema
+      placeholder: "Ingestão de dados, execução do bundle"
+    validations:
+      required: true
+  - type: textarea
+    id: necessidade
+    attributes:
+      label: Que dúvida ou tarefa de quem estuda isso ajudaria a resolver?
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: O que você sugere?
+      description: Se tiver um exemplo, um recorte de aula ou uma fonte oficial, inclua aqui.
+    validations:
+      required: true

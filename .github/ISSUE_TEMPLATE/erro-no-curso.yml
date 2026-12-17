@@ -1,0 +1,37 @@
+name: Erro no curso
+description: Relate um erro de execução, uma divergência de resultado ou uma instrução que não funciona.
+title: "[Erro] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use exemplos sintéticos e mascare contas, caminhos internos, IDs e credenciais.
+        Para problemas de segurança ou exposição de dados, use o formulário privado indicado na página de seleção de issues.
+  - type: input
+    id: local
+    attributes:
+      label: Curso e local do problema
+      placeholder: "Databricks SQL, módulo 9, célula 9.04"
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: O que aconteceu?
+      description: Informe os passos que seguiu e, se houver, a mensagem de erro ou o resultado que apareceu.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava ver?
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente, se o problema depender de execução
+      description: Informe a edição, o compute, o runtime ou a versão da CLI que souber.
+      placeholder: "Databricks Free Edition, notebook serverless"

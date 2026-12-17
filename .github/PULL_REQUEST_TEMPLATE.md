@@ -1,0 +1,17 @@
+## O que mudou
+
+<!-- Indique o curso e o módulo ou arquivo. Explique o problema e a mudança. -->
+
+## Como conferir
+
+<!-- Descreva o que verificou. Se rodou o material, diga o ambiente e o resultado. Indique verificações pendentes quando houver. -->
+
+## Issue relacionada, se houver
+
+<!-- Por exemplo, Closes #123. -->
+
+## Antes de enviar
+
+- [ ] Conferi as instruções, os links e os gabaritos afetados.
+- [ ] Se alterei notebooks, revisei os metadados e limpei as saídas gravadas.
+- [ ] Usei exemplos que podem ser compartilhados publicamente.
