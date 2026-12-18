@@ -6,6 +6,8 @@ Em produção, o produtor fecha o lote com um manifesto e publica caminhos imut�
 
 Perda de compute durante Bronze, Silver ou Gold pode deixar etapas anteriores confirmadas. Uma transação Delta de tabela única não cobre o DAG todo. As etapas retomam a partir de chaves persistentes. No projeto, repetir o lote reusa o selo e as decisões gravadas, e a Gold reconstrói seu snapshot após conferir que as decisões aceitas estão no ledger e que o estado corrente equivale à última versão registrada por pedido.
 
+**Quando a rejeição bloqueia a Gold?** O item 17.01 do notebook simula um threshold de revisão de 20%. Com 2 de 10 linhas rejeitadas, a consulta sinaliza `REVISAR`. O job do laboratório não aplica esse alerta automaticamente. Ele bloqueia a Gold se o lote estiver ausente, se a Silver estiver incompleta ou se nenhuma linha tiver sido aceita. Também confere o ledger e o estado atual antes de publicar.
+
 ## Triagem de incidentes
 
 | Sintoma | Evidência | Ação |
@@ -42,7 +44,7 @@ Guarde identificador do job/run, lote, versões Delta relevantes, resumo de qual
 
 ## Limpeza depois dos exercícios
 
-Pare o pipeline de laboratório, desabilite gatilhos e confirme o schema de teste utilizado. Para recursos do bundle, use `bundle summary` e revise o plano antes de `bundle destroy`. Em SQL, remova views antes das tabelas que as alimentam. Você pode manter os dados para retomar os exercícios. A remoção de um volume gerenciado afeta seus arquivos. Trate essa remoção separadamente. Se rodou Auto Loader PySpark, pare a consulta antes de remover a tabela `py_stream_<experimento>` e as pastas do experimento. Se rodou a trilha declarativa, inspecione os objetos `pl_*` e remova os recursos correspondentes depois de registrar as evidências. [Gerenciar volumes](https://docs.databricks.com/aws/en/volumes/utility-commands).
+Pare o pipeline de laboratório, desabilite os triggers e confirme o schema de teste utilizado. Para recursos do bundle, use `bundle summary` e revise o plano antes de `bundle destroy`. Em SQL, remova views antes das tabelas que as alimentam. Você pode manter os dados para retomar os exercícios. A remoção de um volume gerenciado afeta seus arquivos. Trate essa remoção separadamente. Se rodou Auto Loader PySpark, pare a consulta antes de remover a tabela `py_stream_<experimento>` e as pastas do experimento. Se rodou a trilha declarativa, inspecione os objetos `pl_*` e remova os recursos correspondentes depois de registrar as evidências. [Gerenciar volumes](https://docs.databricks.com/aws/en/volumes/utility-commands).
 
 ```sql
 -- Adapte o nome do schema de laboratório. Execute só depois de registrar as evidências.

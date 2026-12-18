@@ -28,9 +28,13 @@ Em um destino novo, o primeiro `COPY INTO` carrega quatro linhas e o segundo car
 SELECT COUNT(*) AS linhas, COUNT(DISTINCT sku) AS skus FROM lab_copy_estoque;
 ```
 
-### Solução 07 — Política de schema e limiar
+### Solução 07 — Schema drift e threshold de rejeição
 
-Conserve `cupom` no JSON bruto e adicione à Silver em mudança de contrato com teste downstream. Registros com valor inválido têm razão `VALOR_INVALIDO`. Separe lote ausente, lote todo rejeitado e aumento anormal de taxa. O caso bloqueia publicação quando o lote inteiro foi rejeitado. Uma taxa de rejeição parcial acima do limiar pode exigir alerta ou gate adicional de acordo com a regra de negócio.
+Preserve `cupom` no JSON bruto. Antes de incluí-lo na Silver, atualize o contrato e teste os consumidores. Para um `valor` que não pode ser convertido, registre `VALOR_INVALIDO` e encaminhe a linha para a quarentena.
+
+- **2 de 10 rejeitadas.** A taxa de 20% atinge o threshold de revisão do item 17.01. Avise a equipe. Se as demais validações passarem, publique as linhas aceitas.
+- **10 de 10 rejeitadas.** Bloqueie a publicação. O fluxo do laboratório já trata a rejeição total como falha.
+- **0 linhas lidas.** A taxa é indefinida. Suspenda a publicação até conferir o manifesto e confirmar se uma entrega vazia era esperada.
 
 ### Solução 08 — Classificar o tipo de conflito
 
@@ -57,7 +61,7 @@ O target resolve `esquema` no bundle, o job ou o operador escolhe `lote_id` no r
 
 Configure as tarefas com os nomes `contexto`, `bronze`, `silver`, `gold`, `auditoria` e referências conforme o roteiro UI. O caminho publicado em `contexto` para l001 termina em `/entrada/pedidos/l001/`. O caso de l001 tem 8 linhas Bronze, 3 rejeitadas e 5 versões atribuídas ao lote. `auditoria` tem `ALL_DONE` para registrar estados de falha após as etapas.
 
-### Solução 13 — Escolher a forma de mestre
+### Solução 13 — Notebook master ou Run Job?
 
 Use Jobs para uma cadeia de produção com janela, dependências, observabilidade e recuperação. Use `dbutils.notebook.run` como ferramenta de invocação imperativa quando o fluxo realmente precisa abrir notebooks dinamicamente. O filho consulta as decisões já persistidas em Delta e devolve um JSON pequeno com as contagens. Use Run Job para composição entre dois jobs com grafos e parâmetros versionados.
 
@@ -67,7 +71,7 @@ Confirme se o produtor `contexto` publica a chave `origem_path` em um run real, 
 
 ### Solução 15 — Streaming incremental
 
-Com só `01_baseline.json`, a Bronze declarativa lê cinco eventos. A repetição com o mesmo checkpoint não inclui dados novos. A chegada de `02_mudancas.json` acrescenta quatro linhas, uma delas é D. A tabela de estado troca 1001 para 120,00 e remove o estado ativo de 1003. A Gold declarativa passa a 280,00 após a segunda parte. A quarta parte é excluída da saída tipada pela expectativa de valor.
+Com só `01_baseline.json`, a Bronze declarativa lê cinco eventos. A repetição com o mesmo checkpoint não inclui dados novos. A chegada de `02_mudancas.json` acrescenta quatro linhas, uma delas é D. A tabela de estado troca 1001 para 120,00 e remove o estado ativo de 1003. A Gold declarativa passa a 280,00 após a segunda parte. Em `04_expectations.json`, a expectation `contrato_pedido` descarta da saída tipada o evento com valor negativo. Ele permanece na Bronze.
 
 ### Solução 16 — Snapshots e exclusões implícitas
 
@@ -83,7 +87,7 @@ Execute o cenário só no namespace descartável. O selo da primeira execução 
 
 ### Solução 19 — Retenção e SLA
 
-Se consumidores podem ficar sete dias parados, garanta margem além de sete dias para ler o log/CDF e retomar em carga. No exemplo Lakeflow, a marca de exclusão é configurada para sete dias, maior do que cinco de atraso previsto; em produção considere latência de reparo e garantia observada antes de escolher o limite. A retenção de 30 dias precisa cobrir requisitos do dono dos dados e as fontes necessárias para backfills. Checkpoints ajudam na retomada, mas não preservam uma origem removida.
+Se consumidores podem ficar sete dias parados, garanta margem além de sete dias para ler o log/CDF e retomar em carga. No pipeline Lakeflow, `pipelines.cdc.tombstoneGCThresholdInSeconds` vale 604800 segundos. Esse threshold mantém o tombstone, o registro de exclusão, por sete dias antes que possa ser removido. Para um atraso previsto de cinco dias, sobram dois dias de margem. Verifique se a margem cobre também o tempo necessário para reparar uma falha. A retenção de 30 dias precisa cobrir requisitos do dono dos dados e as fontes necessárias para backfills. Checkpoints ajudam na retomada, mas não preservam uma origem removida.
 
 ### Solução 20 — Testar, promover, recuperar
 

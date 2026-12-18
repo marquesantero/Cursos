@@ -9,7 +9,7 @@ Acompanhe os pedidos de um marketplace fictício desde a chegada dos arquivos at
 
 ## Como executar
 
-- **Pelo Workspace.** O [roteiro Workspace](documentacao/01_workspace.md) orienta a importação dos notebooks, a preparação do ambiente e a orquestração com Lakeflow Jobs. A pasta [orquestracao_notebooks](orquestracao_notebooks/) traz o exemplo de notebook mestre e filho com parâmetros.
+- **Pelo Workspace.** O [roteiro Workspace](documentacao/01_workspace.md) orienta a importação dos notebooks, a preparação do ambiente e a orquestração com Lakeflow Jobs. A pasta [orquestracao_notebooks](orquestracao_notebooks/) traz um exemplo de notebook master que passa parâmetros ao notebook filho.
 - **Pelo bundle.** Siga o [roteiro do bundle](documentacao/02_bundle.md) a partir desta pasta, onde fica o arquivo [databricks.yml](databricks.yml). O bundle inclui os recursos das trilhas SQL e PySpark.
 
 Preserve a estrutura da pasta ao baixar o material. Consulte os requisitos de cada trilha antes de executar os laboratórios persistentes.

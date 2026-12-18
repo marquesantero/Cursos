@@ -4,7 +4,7 @@ Abra `Curso_Ingestao_Databricks_SQL.ipynb` para estudar a teoria, executar os ex
 
 **Frente 1 no workspace.** Siga `documentacao/01_workspace.md`. Importe os notebooks de `laboratorios/`, prepare o schema e faça a primeira carga. Depois monte o DAG no Lakeflow Jobs. Se quiser testar chamadas entre notebooks, importe também `orquestracao_notebooks/`.
 
-**Frente 2 como código.** Siga `documentacao/02_bundle.md`. `databricks.yml` é a raiz do Declarative Automation Bundle. O bundle reutiliza os mesmos notebooks SQL e inclui um job mestre, um DAG de ingestão e um pipeline declarativo opcional.
+**Frente 2 como código.** Siga `documentacao/02_bundle.md`. `databricks.yml` é a raiz do Declarative Automation Bundle. O bundle reutiliza os mesmos notebooks SQL e inclui um job master, um DAG de ingestão e um pipeline declarativo opcional.
 
 **Trilha PySpark.** Siga [Ingestão de pedidos com PySpark e SQL](documentacao/04_pyspark.md). A trilha inclui Bronze em DataFrames, Silver e CDC, Auto Loader com checkpoint e um job híbrido que publica a Gold SQL. O aceite pode comparar os dois percursos.
 
