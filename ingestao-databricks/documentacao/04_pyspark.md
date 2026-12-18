@@ -19,9 +19,9 @@ Use um notebook Python com compute Databricks recente com suporte a PySpark 4, V
 2. Prepare `workspace.curso_ingestao_py_ui` com `00_preparar_ambiente`. Ajuste o catálogo para o que a sua conta permite. Envie os mesmos lotes de `dados/entrada/pedidos/` ao volume `landing`, seguindo o [roteiro Workspace](01_workspace.md). O schema deve começar com `curso_ingestao_py`. Use um schema exclusivo para cada experiência e um escritor por vez.
 3. Em cada notebook use o mesmo catálogo e schema. Execute `10_bronze_batch_pyspark`, `20_silver_cdc_pyspark`, `30_gold_receita` e `50_aceite_pyspark` em ordem. Os três primeiros recebem `lote_id`. O aceite detecta a fase esperada pelo maior lote selado ou aceita `fase` explícita.
 4. Faça uma passagem completa com `l001`, depois `l002` e, por fim, `l003`. Confira o aceite após cada lote. Para usar a Bronze SQL, informe também `origem_path` com o caminho da pasta do lote e barra final.
-5. No Lakeflow Jobs, crie um DAG com quatro tarefas Notebook e as mesmas dependências. Configure os parâmetros do job `catalogo`, `esquema`, `lote_id`, `fase=auto` e `motor_merge=sql`. Para comparar dois fluxos em Jobs, acrescente `esquema_sql` com o nome do schema SQL de laboratório já na mesma fase. Defina concorrência máxima 1 e mantenha a fila ativa. Para um job mestre, use uma tarefa **Run Job** que passe `lote_id={{job.parameters.lote_id}}` ao DAG filho.
+5. No Lakeflow Jobs, crie um DAG com quatro tarefas Notebook e as mesmas dependências. Configure os parâmetros do job `catalogo`, `esquema`, `lote_id`, `fase=auto` e `motor_merge=sql`. Para comparar dois fluxos em Jobs, acrescente `esquema_sql` com o nome do schema SQL de laboratório já na mesma fase. Defina concorrência máxima 1 e mantenha a fila ativa. Para um job master, use uma tarefa **Run Job** que passe `lote_id={{job.parameters.lote_id}}` ao DAG filho.
 
-O exemplo de notebook mestre e filho do [roteiro Workspace](01_workspace.md) continua servindo para estudar `dbutils.notebook.run`. Na rota por DAG, cada tarefa recebe parâmetros do job e lê tabelas persistentes no Unity Catalog. Os DataFrames e views temporárias ficam na sessão que os criou.
+O exemplo de notebook master e notebook filho do [roteiro Workspace](01_workspace.md) continua servindo para estudar `dbutils.notebook.run`. Na rota por DAG, cada tarefa recebe parâmetros do job e lê tabelas persistentes no Unity Catalog. Os DataFrames e views temporárias ficam na sessão que os criou.
 
 ## 3. Rodar o mesmo DAG pelo bundle
 
@@ -38,7 +38,7 @@ databricks bundle run -t dev --profile curso --params lote_id=l002 ingestao_pedi
 databricks bundle run -t dev --profile curso --params lote_id=l003 master_ingestao_pyspark
 ```
 
-O job mestre encaminha o lote e o filho mantém seus próprios parâmetros de catálogo, schema e motor de escrita. Para comparar com a trilha SQL no mesmo catálogo, passe os dois parâmetros separados por vírgula, como em `databricks bundle run -t dev --profile curso --params lote_id=l003,esquema_sql=curso_ingestao_dev ingestao_pedidos_pyspark`. Os dois schemas precisam estar na mesma fase. Para mudar o schema PySpark no deploy, configure a variável de bundle `esquema_pyspark` e use o mesmo nome no upload. [Parâmetros de jobs em bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/job-parameters).
+O job master encaminha o lote e o filho mantém seus próprios parâmetros de catálogo, schema e motor de escrita. Para comparar com a trilha SQL no mesmo catálogo, passe os dois parâmetros separados por vírgula, como em `databricks bundle run -t dev --profile curso --params lote_id=l003,esquema_sql=curso_ingestao_dev ingestao_pedidos_pyspark`. Os dois schemas precisam estar na mesma fase. Para mudar o schema PySpark no deploy, configure a variável de bundle `esquema_pyspark` e use o mesmo nome no upload. [Parâmetros de jobs em bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/job-parameters).
 
 ## 4. Cinco verificações de aceite
 

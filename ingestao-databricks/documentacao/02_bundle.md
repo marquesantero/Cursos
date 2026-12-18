@@ -7,7 +7,7 @@ Para executar a Bronze e a Silver com DataFrames, siga o roteiro complementar de
 DAB também é o acrônimo usado para o nome anterior, Databricks Asset Bundles. O bundle sincroniza o código e descreve recursos. O estado operacional segue no volume, em tabelas Delta e no checkpoint do pipeline. Carregue os dados explicitamente depois da preparação. O bundle exclui `dados/`, o notebook teórico e a documentação da sincronização.
 
 - `databricks.yml` define o projeto e os targets `dev` e `homolog`.
-- `recursos/jobs.yml` declara o preparo, a ingestão e o job mestre.
+- `recursos/jobs.yml` declara o preparo, a ingestão e o job master.
 - `recursos/pipeline.yml` define o pipeline declarativo em modo triggered.
 - `laboratorios/` contém os mesmos notebooks usados na interface. Os caminhos das tarefas são relativos ao YAML que os declara.
 - `pipelines/pedidos.sql` é a fonte do pipeline e deve ser editada como código SQL do pipeline.
