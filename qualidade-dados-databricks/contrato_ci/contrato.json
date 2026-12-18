@@ -1,0 +1,8 @@
+{
+  "regra": "DEMORA",
+  "versao": 1,
+  "unidade": "segundos",
+  "threshold": 900,
+  "acao": "AVISAR",
+  "responsavel": "Operacoes"
+}
