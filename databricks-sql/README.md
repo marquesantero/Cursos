@@ -1,26 +1,42 @@
 # Databricks SQL na prática
 
-**Nível avançado.** Voltado a quem já escreve consultas com `SELECT`, `WHERE`, `JOIN`, `GROUP BY` e CTEs e tem noções de funções de janela.
+O financeiro fechou as vendas em **R$ 780,00**. O painel de clientes mostra **R$ 740,00**. Você consegue explicar a diferença com um único pedido?
 
-Curso em português com 16 módulos, 25 exercícios comentados e um projeto final. Um comércio eletrônico fictício conecta as consultas analíticas aos laboratórios de Delta Lake, CDC, desempenho e Unity Catalog.
+Nesse curso avançado, você acompanha uma loja fictícia da primeira consulta à recuperação de uma tabela Delta. São **16 módulos, 25 exercícios comentados e um projeto final**. Cada módulo traz uma investigação que você pode executar no Databricks.
 
-[**Ler o notebook**](Curso_Databricks_SQL.ipynb) · [**Baixar o arquivo .ipynb**](https://raw.githubusercontent.com/marquesantero/Cursos/main/databricks-sql/Curso_Databricks_SQL.ipynb)
+[**Ler o notebook**](Curso_Databricks_SQL.ipynb) · [**Baixar o .ipynb**](https://raw.githubusercontent.com/marquesantero/Cursos/main/databricks-sql/Curso_Databricks_SQL.ipynb) · [**Caderno de investigação**](Caderno_de_investigacao.md)
 
-## Como praticar
+## Antes de começar
 
-1. Abra o Databricks e importe o arquivo na área **Workspace → Import**. Confirme **SQL** como linguagem do notebook.
-2. Conecte o compute e execute o **módulo 0** para criar a base. Mantenha a mesma sessão durante os exercícios.
-3. Antes dos laboratórios com tabelas persistentes, configure e confirme o catálogo e o schema exclusivo nas **seções 0.13 a 0.15**.
-4. Confira os pré-requisitos dos modelos opcionais antes de copiar seu SQL para uma célula executável.
+O curso pressupõe que você já escreve consultas com `SELECT`, `WHERE`, `JOIN`, `GROUP BY` e CTEs e conhece a ideia de função de janela. Reserve de 60 a 80 horas se fizer todos os laboratórios e o projeto. Para estudar um assunto específico, use o sumário do notebook.
 
-O percurso executável foi testado na **Databricks Free Edition**. O notebook inclui os resultados esperados e suas interpretações em texto.
+1. Baixe o arquivo e importe em **Workspace → Import**. Selecione SQL como linguagem e conecte o compute.
+2. Execute **0.01 a 0.12** na mesma sessão. Em 0.08, procure quatro confirmações com `OK`. Se a sessão terminar, recrie as views.
+3. Faça uma previsão antes de executar cada caso. Use o [caderno](Caderno_de_investigacao.md) para registrar como você chegou à resposta. Cada exercício tem um link para a solução e outro para voltar.
+4. **Antes de executar o notebook inteiro**, confira o catálogo e o schema em **0.13 a 0.15**. Use um destino exclusivo de treino. Os laboratórios recriam tabelas com prefixo `lab_`.
 
-[Importação de notebooks no Databricks](https://docs.databricks.com/aws/en/notebooks/notebook-export-import) · [Limitações da Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)
+## Escolha o percurso
 
-## Consulta rápida
+- **Análise de dados** · Comece pelos módulos 0 a 7. Depois compare as métricas de clientes e vendas em 15.01 e 15.02.
+- **Engenharia de dados** · Continue pelos módulos 8 a 13. Você vai acompanhar uma correção de preço, repetir um lote e testar uma exclusão diante de eventos atrasados.
+- **Avaliação de IA** · Execute 14.03 a 14.05 e compare duas políticas de resposta com tickets simulados. Os modelos de inferência são opcionais.
+- **Projeto completo** · Reúna as evidências dos laboratórios no módulo 15 e explique o fechamento para quem vai operar o fluxo.
 
-- **2.07** — Diagnosticar uma soma inflada por um join de pedidos com itens.
-- **8.06 a 8.10** — Identificar pedidos repetidos em arquivos, reconciliar a receita e tratar registros inválidos.
-- **9.14** — Conferir se uma recuperação Delta preservou os dados e a multiplicidade das linhas.
-- **10.07 a 10.12** — Testar reexecução, eventos atrasados e uma marca de exclusão em CDC.
-- **11.01 a 11.08** — Ler planos e praticar estatísticas, liquid clustering e `OPTIMIZE`.
+O notebook inclui a base sintética. Para praticar a leitura de arquivos em 8.00, você também pode baixar [arquivo_A.csv](dados/pedidos/arquivo_A.csv) e [arquivo_B.csv](dados/pedidos/arquivo_B.csv). Os dois exemplos estão reproduzidos no próprio notebook.
+
+## Para consultar durante o trabalho
+
+| Dúvida | Onde procurar |
+|---|---|
+| Por que o total aumentou depois do join? | 2.07 e o teste com dois pedidos de mesmo preço |
+| A lista de itens está vazia ou não chegou? | 3.01 a 3.04 |
+| Uma rejeição com dois motivos conta duas vezes? | 6.07 a 6.10 e o teste do threshold |
+| Como evitar que o mesmo pedido entre por dois arquivos? | 8.06 a 8.10 e exercício 16 |
+| A reposição alterou dados fora do período? | 9.13 e 9.14 |
+| Um evento antigo pode reabrir uma venda excluída? | 10.04 a 10.12 e exercício 20 |
+| A consulta ficou mais rápida porque perdeu linhas? | 11.01, 11.07 e a comparação por ID |
+| Como explicar a diferença entre a venda inicial e o estado atual? | Caso final do módulo 15 e G.20d |
+
+A disponibilidade dos recursos varia com o compute, a edição e as permissões. Os modelos em Markdown ficam fora de **Executar tudo**. Confira os requisitos antes de usar volumes, serviços de IA ou comandos administrativos. Não compartilhe saídas com dados do workspace.
+
+[Importação de notebooks](https://docs.databricks.com/aws/en/notebooks/notebook-export-import) · [Limitações da Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)
