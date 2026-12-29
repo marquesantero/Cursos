@@ -1,101 +1,149 @@
 # Gabaritos comentados
 
-### Solução 01 — Ambiente e permissões
+[Notebook do curso](../Curso_Ingestao_Databricks_SQL.ipynb) · [Caderno de execução](Caderno_de_execucao.md)
 
-Faça `SELECT current_catalog(), current_schema(), current_version()` no ambiente escolhido. Em Free Edition, comece com `workspace.curso_ingestao_ui` e `workspace.curso_ingestao_dev`, se o catálogo autorizado for workspace. A tarefa `05_contexto_job` exige Python em compute de notebook; Bronze, Silver, Gold e auditoria têm linguagem padrão SQL. No ambiente que você usar, confirme suporte a marcadores em DDL e ao Volume.
+Confira sua justificativa antes de comparar o total. As consultas de apoio pressupõem o catálogo e o schema do laboratório selecionados.
 
-### Solução 02 — Escolha da abordagem
+## Solução 01 · Ambiente e permissões
 
-Para 50 CSVs recebidos mensalmente e validados por manifesto, COPY INTO ou READ_FILES com selo de lote são escolhas razoáveis. Para grande volume contínuo, Auto Loader com streaming table permite incremental e checkpoint. Compare limites de atraso, descoberta de arquivos e retenção dos objetos. Em ambos os casos faça deduplicação por identidade de negócio quando o produtor puder reenviar eventos.
+Com o catálogo `workspace`, use `curso_ingestao_ui` e `curso_ingestao_dev`. Veja onde a sessão aponta com `SELECT current_catalog(), current_schema(), current_version()`. Confira também o target resolvido e os parâmetros do job. A sessão do editor não determina sozinha o destino do job.
 
-### Solução 03 — Privilégios mínimos
+A tarefa `05_contexto_job` publica o caminho em Python. Os notebooks master e filho opcionais também usam Python. Bronze, Silver, Gold, auditoria e aceite do percurso SQL usam SQL.
 
-Uploader: USE CATALOG, USE SCHEMA e WRITE VOLUME na origem. Job: ler volume, acessar containers, escrever nas tabelas de laboratório e executar os notebooks. Uma identidade de provisionamento pode criar schema/volume e conceder os acessos necessários. Analista: acesso ao schema de consumo e SELECT nas views Gold que lhe competem. Teste grants herdados antes de compartilhar a visão.
+## Solução 02 · Escolha da abordagem
 
-### Solução 04 — JSON e linhas físicas
+Para os 50 CSVs mensais, eu perguntaria se existe um manifesto de fechamento. Com arquivos imutáveis, `COPY INTO` ajuda a evitar releitura. Se for preciso controlar o lote como unidade, `READ_FILES` com selo é outra opção.
 
-Os arquivos NDJSON da entrada têm um documento por linha, salvo o erro introduzido no exercício. A amostra `formatos/json_multilinha/catalogo.json` representa um array com dois objetos em várias linhas físicas. Em `06_ler_formatos`, `multiLine => true` permite obter os dois objetos. Não use a contagem de linhas físicas de um JSON multilinha como número de documentos.
+Milhões de eventos podem chegar em poucos arquivos ou em milhares deles. Eu mediria essa distribuição, a frequência e o atraso tolerável. Para arquivos contínuos, estudaria Auto Loader com checkpoint. Para uma fila, verificaria offsets. Nos dois casos, exijo uma chave de negócio e origem retida pelo tempo necessário para recuperar uma falha.
 
-### Solução 05 — Imutabilidade da entrega
+## Solução 03 · Privilégios mínimos
 
-Compare a observação com o manifesto original. Um hash ou checksum criptográfico do conteúdo por arquivo mostra alteração de bytes. O selo da Bronze registra hash agregado, contagem e origem. Corrija o produtor e publique outro lote com nova versão se o conteúdo muda de propósito. Evite usar apenas o timestamp de modificação para recuperar a identidade.
+As identidades precisam de `USE CATALOG` e `USE SCHEMA` nos respectivos destinos. Para quem envia, conceda `WRITE VOLUME` e a leitura necessária à conferência. Para o job, `READ VOLUME`, acesso aos notebooks, leitura e `MODIFY` nas tabelas que atualiza. Separe `CREATE TABLE` e `CREATE VOLUME` quando outra identidade provisiona os objetos.
 
-### Solução 06 — COPY INTO e a chave SKU
+O analista lê a view autorizada com `SELECT`. Teste também se o grupo consegue abrir a quarentena ou o arquivo bruto por herança. Se conseguir, a separação pretendida ainda falhou.
 
-Em um destino novo, o primeiro `COPY INTO` carrega quatro linhas e o segundo carrega zero. O total é quatro e existem três SKUs distintos. A1 tem duas observações porque está em dois arquivos. Para um estado de estoque, use uma ordem de negócio informada na carga, não uma ordem baseada em posição física do arquivo.
+## Solução 04 · JSON e linhas físicas
 
-```sql
-SELECT COUNT(*) AS linhas, COUNT(DISTINCT sku) AS skus FROM lab_copy_estoque;
-```
+Em `catalogo.json`, um documento multilinha contém um array com dois produtos. `multiLine => true` permite ler A1 e B2. Contar as quebras de linha mede a formatação do arquivo.
 
-### Solução 07 — Schema drift e threshold de rejeição
+Em `l001/parte_01.jsonl` há sete linhas físicas, seis objetos JSON válidos e uma linha malformada. Entre os seis objetos há uma cópia. A leitura de texto mantém inclusive o erro. Em uma verificação de entrega, mantenha essas contagens separadas.
 
-Preserve `cupom` no JSON bruto. Antes de incluí-lo na Silver, atualize o contrato e teste os consumidores. Para um `valor` que não pode ser convertido, registre `VALOR_INVALIDO` e encaminhe a linha para a quarentena.
+## Solução 05 · Imutabilidade da entrega
+
+Compare os bytes com o tamanho e o hash por arquivo do manifesto original. A Bronze também compara origem e assinatura do lote com o primeiro selo. O selo do exercício não detecta todas as mudanças físicas, como a inclusão de um arquivo vazio. Só a hora de modificação não prova identidade.
+
+Preserve o original e suspenda o processamento até esclarecer a troca. Restaure a entrega que foi combinada ou peça um lote novo com versão de negócio adequada à correção.
+
+## Solução 06 · COPY INTO e a chave SKU
+
+Com o destino vazio, a primeira cópia adiciona quatro linhas e a segunda adiciona zero. Depois das duas, há quatro linhas e três SKUs distintos. A1 veio com estoques 12 e 14 em arquivos diferentes. Se os dois arquivos já estavam carregados, as duas tentativas podem inserir zero.
+
+Use o nome de arquivo no laboratório 06 para investigar a origem. Falta uma regra da loja para transformar as observações em saldo atual.
+
+## Solução 07 · Schema drift e threshold de rejeição
+
+Mantenha `cupom` no texto bruto e combine com os consumidores quando incorporá-lo à Silver. `sem_valor` viola o contrato numérico. Registre a rejeição em vez de transformá-la em uma venda de valor zero.
 
 - **2 de 10 rejeitadas.** A taxa de 20% atinge o threshold de revisão do item 17.01. Avise a equipe. Se as demais validações passarem, publique as linhas aceitas.
 - **10 de 10 rejeitadas.** Bloqueie a publicação. O fluxo do laboratório já trata a rejeição total como falha.
 - **0 linhas lidas.** A taxa é indefinida. Suspenda a publicação até conferir o manifesto e confirmar se uma entrega vazia era esperada.
 
-### Solução 08 — Classificar o tipo de conflito
+## Solução 08 · Classificar o tipo de conflito
 
-l002 contém as imagens 56,00 e 99,00 para a chave 1005/2. Como nenhuma versão 2 de 1005 existe no ledger, ambas ficam em `CONFLITO_NO_LOTE`. l003 traz 999,00 para 1001/1, mas a versão 1 já havia sido aceita com 100,00. A divergência vai para `CONFLITO_HISTORICO`. Uma reentrega da imagem original continua `REPLAY`.
+Uma resposta possível seria “Por favor, enviem a correção em um lote novo, com a sequência 3 do pedido 1005 e os campos completos. Vamos preservar o lote anterior e registrar a confirmação junto às duas linhas que ficaram em quarentena.”
+
+Se a correção for aceita e o pedido continuar pago, R$ 56,00 substituem R$ 55,00. O total passa de **R$ 230,00 para R$ 231,00**. Somar R$ 56,00 ao total anterior contaria a venda duas vezes.
+
+Na Silver, o primeiro teste depois da validação procura a versão no histórico e verifica se a imagem mudou. Com R$ 999,00, ela mudou. Com R$ 100,00, o teste seguinte reconhece a versão já aceita e devolve `REPLAY`. O conflito entre linhas do lote só é avaliado depois dessas duas verificações.
+
+O quarto lote é uma hipótese. Mantenha os arquivos dos três lotes originais para que o teste de aceite continue reproduzível.
+
+Com as tabelas da trilha SQL disponíveis, confira também os conflitos. Os dois registros de 1005 têm sequência 2 e conteúdos diferentes. A versão 1 de 1001 já tinha sido aceita por R$ 100,00.
 
 ```sql
 SELECT lote_id, motivo, id_pedido, sequencia FROM quarentena_pedidos
 WHERE motivo LIKE 'CONFLITO%' ORDER BY lote_id, id_pedido, sequencia, arquivo;
 ```
 
-### Solução 09 — Tombstones
+## Solução 09 · Tombstones
 
-1003 fica excluído na sequência 2 e 1008 fica excluído na sequência 1. O replay da sequência 1 de 1003 não rebaixa a versão do destino. O evento D de 1008 sem versão I prévia estabelece um tombstone. O filtro `WHERE NOT excluido` exclui ambas as chaves da Gold.
+1003 teve a versão 1 aceita e a versão 2 de exclusão. O reenvio da primeira em `l003` é um replay. Já 1008 aparece diretamente com uma exclusão na versão 1. O histórico não comprova uma venda anterior para esse pedido. Os dois permanecem na tabela de estado com `excluido = true`. Nenhum contribui para a Gold.
 
-### Solução 10 — Recorte de backfill
+```sql
+SELECT id_pedido, sequencia, operacao, lote_primeiro
+FROM silver_eventos WHERE id_pedido IN (1003, 1008)
+ORDER BY id_pedido, sequencia;
+```
 
-Use a janela `[2026-01-02, 2026-01-04)`. Leia toda a Silver ativa correspondente e substitua por uma única escrita. Compare o estado recomposto e o estado de referência com `EXCEPT ALL` nos dois sentidos. Execute somente na cópia do laboratório. Uma entrada incorretamente vazia também pode excluir o recorte, portanto a completude deve ser confirmada antes.
+## Solução 10 · Recorte de backfill
 
-### Solução 11 — Escopos dos parâmetros
+A janela inclui os dias 2 e 3. O pedido 1004 está ativo e cancelado em 2 de janeiro. Ele contribui para a contagem de ativos do canal APP, mesmo com receita zero. Uma origem limitada ao dia 3 pode apagar esse grupo e manter o total de receita aparentemente correto.
 
-O target resolve `esquema` no bundle, o job ou o operador escolhe `lote_id` no run, `contexto` produz `origem_path` como task value e `{{job.run_id}}` origina `execucao` na auditoria. O notebook Bronze recebe o caminho como `:origem_path` e o vincula à chamada de READ_FILES. SQL lê os valores, enquanto a resolução das chaves de transporte ocorre fora da consulta.
+Na cópia completa, espere zero linhas extras e zero faltantes com `EXCEPT ALL`. Se algo mudou fora da janela, confira a condição de substituição e se a Gold original mudou entre as leituras.
 
-### Solução 12 — DAG no workspace
+## Solução 11 · Escopos dos parâmetros
 
-Configure as tarefas com os nomes `contexto`, `bronze`, `silver`, `gold`, `auditoria` e referências conforme o roteiro UI. O caminho publicado em `contexto` para l001 termina em `/entrada/pedidos/l001/`. O caso de l001 tem 8 linhas Bronze, 3 rejeitadas e 5 versões atribuídas ao lote. `auditoria` tem `ALL_DONE` para registrar estados de falha após as etapas.
+Na configuração fornecida, `esquema` vem do target e vira o padrão do job. `lote_id` pode mudar em cada run. A tarefa `contexto` calcula `origem_path`. A Bronze recebe o caminho pelo widget `:origem_path`. A auditoria usa `job-{{job.run_id}}`. Duas execuções independentes do mesmo lote podem ter a mesma pasta e IDs de execução diferentes.
 
-### Solução 13 — Notebook master ou Run Job?
+## Solução 12 · DAG no workspace
 
-Use Jobs para uma cadeia de produção com janela, dependências, observabilidade e recuperação. Use `dbutils.notebook.run` como ferramenta de invocação imperativa quando o fluxo realmente precisa abrir notebooks dinamicamente. O filho consulta as decisões já persistidas em Delta e devolve um JSON pequeno com as contagens. Use Run Job para composição entre dois jobs com grafos e parâmetros versionados.
+Monte `contexto → bronze → silver → gold`. A auditoria depende das três tarefas de escrita e usa `ALL_DONE`. Para `l001`, o caminho termina em `/entrada/pedidos/l001/`. Procure o ID do run com o prefixo `job-` na auditoria do bundle.
 
-### Solução 14 — Task value literal
+São oito linhas Bronze, três rejeitadas e cinco versões atribuídas à primeira entrega. Se essa é uma repetição após o terceiro lote, use `fase=l003`. As cinco versões históricas não são cinco inserções novas.
 
-Confirme se o produtor `contexto` publica a chave `origem_path` em um run real, se `contexto` é a dependência da Bronze, se o nome da tarefa e chave estão corretos e se a string foi colocada em Notebook task > Parameters. Não insira `{{...}}` no SQL de um notebook. Use `:origem_path`. Confira também se não há um job parameter com a mesma chave sobrescrevendo o parâmetro da tarefa.
+## Solução 13 · Notebook master ou Run Job?
 
-### Solução 15 — Streaming incremental
+Para a escolha dinâmica, o master pode chamar `dbutils.notebook.run` e validar o pequeno JSON devolvido por `exit`. O filho consulta a Silver e devolve oito classificadas e três rejeitadas em `l001`. No teste com `l999` sem registros, o master deve recusar o retorno vazio de classificações.
 
-Com só `01_baseline.json`, a Bronze declarativa lê cinco eventos. A repetição com o mesmo checkpoint não inclui dados novos. A chegada de `02_mudancas.json` acrescenta quatro linhas, uma delas é D. A tabela de estado troca 1001 para 120,00 e remove o estado ativo de 1003. A Gold declarativa passa a 280,00 após a segunda parte. Em `04_expectations.json`, a expectation `contrato_pedido` descarta da saída tipada o evento com valor negativo. Ele permanece na Bronze.
+Para a cadeia fixa, prefiro o grafo do Jobs, que expõe a primeira falha e permite reparo. Use Run Job para chamar outro fluxo reutilizável. Em ambos os casos os resultados duráveis ficam no Delta.
 
-### Solução 16 — Snapshots e exclusões implícitas
+## Solução 14 · Task value literal
 
-Compare snapshots de mesma cobertura e confirme completude antes de interpretar uma ausência como delete. Armazene a versão, a hora da origem e os critérios de recorte. Um snapshot filtrado para uma região não pode remover chaves das outras regiões. AUTO CDC FROM SNAPSHOT compara snapshots completos em sequência. Na interface SQL do pipeline, use `WITH VERSION` para selecionar a próxima versão a cada atualização. Preserve as fontes para refazer a comparação.
+1. Compare a referência com a chave real da tarefa e a saída publicada. Corrija grafia ou nome da chave.
+2. Confirme `depends_on` e o run do produtor. Executar o notebook isoladamente não publica um valor para outro job. Corrija a dependência e execute o grafo.
+3. Veja o campo de parâmetros da tarefa Bronze. Mova a referência dinâmica para esse campo e use `:origem_path` no SQL. Investigue também um parâmetro do job com o mesmo nome.
 
-### Solução 17 — ERP e API
+Uma referência literal sugere primeiro erro de resolução ou de posição. Dependendo da configuração, uma chave inexistente pode interromper a tarefa antes de qualquer leitura.
 
-Para ERP com deletes, prefira CDC gerenciado quando houver fonte e conectividade compatíveis. Combine snapshot inicial e posição no log. Verifique chaves primárias, retenção e comportamento para DDL. Para API, use autenticação gerenciada, pagine por cursor, imponha rate limit, grave cada página e seu checkpoint, e publique um manifesto ao final. Repetir uma requisição pode duplicar entrega; faça upsert ou dedup com a chave e a versão corretas.
+## Solução 15 · Streaming incremental
 
-### Solução 18 — Incidente de imutabilidade
+Com a origem isolada e entregas em ordem, a Bronze declarativa acumula 5, 5 e 9 linhas. Na repetição sem novidades, 1001 continua com R$ 100,00. Após `02_mudancas.json`, passa para R$ 120,00 e 1003 sai do estado ativo. A descoberta incremental evita reler o primeiro arquivo. A sequência determina qual atualização prevalece.
 
-Execute o cenário só no namespace descartável. O selo da primeira execução representa o conteúdo antigo. Adicionar `adicao_proibida.jsonl` na mesma pasta muda assinatura e deve falhar na Bronze. O job bloqueia Silver/Gold e pode registrar o estado da tentativa na auditoria. A solução é retornar a origem imutável ou registrar outra entrega, nunca editar o selo para silenciar o erro.
+## Solução 16 · Snapshots e exclusões implícitas
 
-### Solução 19 — Retenção e SLA
+Congele a aplicação de exclusões. Compare cobertura, região, horário, versão e sinal de fechamento com a entrega anterior. Uma região inteira ausente pode indicar uma extração parcial. Só compare chaves ausentes entre snapshots completos da mesma cobertura. Preserve ambas as entradas.
 
-Se consumidores podem ficar sete dias parados, garanta margem além de sete dias para ler o log/CDF e retomar em carga. No pipeline Lakeflow, `pipelines.cdc.tombstoneGCThresholdInSeconds` vale 604800 segundos. Esse threshold mantém o tombstone, o registro de exclusão, por sete dias antes que possa ser removido. Para um atraso previsto de cinco dias, sobram dois dias de margem. Verifique se a margem cobre também o tempo necessário para reparar uma falha. A retenção de 30 dias precisa cobrir requisitos do dono dos dados e as fontes necessárias para backfills. Checkpoints ajudam na retomada, mas não preservam uma origem removida.
+Com `AUTO CDC FROM SNAPSHOT`, a versão ordena as fotografias. Em SQL, `WITH VERSION` permite escolher a versão seguinte. Uma numeração correta não compensa uma entrega incompleta.
 
-### Solução 20 — Testar, promover, recuperar
+## Solução 17 · ERP e API
 
-Use verificação local dos dados, validação de bundle e smoke test no ambiente real. Exercite execução completa, repetição, atraso, conflito e falha seguida de retomada. Promova um commit identificado após aceite. Se fizer rollback de código, avalie alterações de schema já persistidas. Para reparar dados, compare a versão anterior ou recalcule a faixa afetada. Time travel e RESTORE dependem de retenção.
+No ERP, capturaria uma fotografia inicial e a posição consistente no log. Usaria a chave e a versão para aplicar mudanças, inclusive exclusões. Conferiria mudanças de schema, conectividade e retenção. Se o log expirar, será preciso reconstruir uma base consistente.
 
-### Solução 21 — Aceite do projeto
+Na API, controlaria a taxa de 100 chamadas por minuto, com margem para retries. Guardaria cada página antes de avançar o cursor e encerraria com o sinal de fim da API e um manifesto. Repetições exigem chave e versão. Use credenciais gerenciadas. Se o cursor expirar, retome de um ponto suportado e reconcilie a sobreposição.
 
-Após l003, a Silver tem 8 registros no estado, dos quais 6 ativos, 12 versões no ledger, 23 linhas Bronze e 7 rejeições. O total da Gold é 230,00. Reaplicar l002 não diminui as sequências aplicadas e não ressuscita nenhum tombstone. O último estado de 1002 continua ESTORNADO. No notebook 50, use `fase=l003` após esse replay.
+## Solução 18 · Incidente de imutabilidade
+
+A cópia de `adicao_proibida.jsonl` muda a assinatura de `l002`. A Bronze deve recusar o conteúdo. Confira que o selo anterior permanece e que Silver e Gold não publicaram nada novo. Verifique a auditoria na execução do job.
+
+Remova apenas a cópia de teste. Depois de conferir a entrega original, repare o run e compare as métricas. Uma correção legítima precisa de outra entrega. Alterar o selo apagaria a evidência da divergência.
+
+## Solução 19 · Retenção e SLA
+
+Os 30 dias de origem protegem a reconstrução exigida. No pipeline fornecido, `pipelines.cdc.tombstoneGCThresholdInSeconds` vale 604800 segundos, sete dias. Para atrasos de cinco dias sobram dois dias de margem. Confirme se bastam para detectar e reparar falhas.
+
+Um consumidor de CDF parado por sete dias ainda precisa de tempo para recuperar o atraso. Se o reparo e a recuperação puderem gastar mais dois dias, planeje uma janela superior a nove dias para os recursos de que depende e teste o pior caso. Confirme log, arquivos, acesso e renovação de credenciais. Com a versão expirada, use uma fotografia consistente e reconcilie o novo ponto de partida.
+
+## Solução 20 · Testar, promover, recuperar
+
+Primeiro suspenda novas escritas e delimite os lotes afetados. Compare o schema gravado e os resultados com a última versão confiável. Teste o código corrigido, valide o bundle e faça um teste curto no ambiente de destino.
+
+Recalcule a faixa a partir das entradas retidas ou avalie uma restauração se o histórico permitir. Considere os efeitos nos consumidores de CDF. Só libere após conferir chaves, tipos, cobertura, receita e replay. Se nem a fonte nem uma versão confiável estiverem disponíveis, registre a lacuna e solicite uma nova extração.
+
+## Solução 21 · Aceite do projeto
+
+O aceite acompanha o estado mais avançado. Após reaplicar `l002`, use `fase=l003`. Continuam 23 linhas Bronze, 7 rejeições, 12 versões e 8 pedidos no estado. Seis seguem ativos. 1002 está estornado na versão 3. 1003 e 1008 permanecem excluídos. A receita é R$ 230,00.
+
+Um novo run pode acrescentar uma linha de auditoria sem alterar vendas. Um evento atrasado ainda desconhecido pode acrescentar uma versão ao histórico sem substituir a versão vigente. Compare também as chaves e os motivos. Só o total não comprova recuperação.
 
 ```sql
 SELECT COUNT(*) AS fisicos, COUNT_IF(NOT excluido) AS ativos,

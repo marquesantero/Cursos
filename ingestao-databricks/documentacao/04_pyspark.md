@@ -1,10 +1,14 @@
 # Ingestão de pedidos com PySpark e SQL
 
+Comece pelas duas primeiras células de código de [10_bronze_batch_pyspark](../laboratorios/pyspark/10_bronze_batch_pyspark.ipynb). Elas só precisam de uma sessão Spark. O pedido 1001 passou duas vezes pelo filtro. Qual expressão mostra que as duas entregas têm o mesmo valor?
+
+Depois, prepare o ambiente da seção 2 ou 3. Se você já fez o percurso SQL, reserve outro schema e mantenha o [caderno de execução](../exercicios/Caderno_de_execucao.md) dos dois percursos lado a lado. Se começou por aqui, deixe `esquema_sql` vazio.
+
 A trilha usa os mesmos arquivos e o mesmo contrato do curso. O lote é imutável, a Bronze guarda o texto bruto, a Silver registra uma decisão por linha e o ledger guarda uma imagem por pedido e sequência. A Gold calcula receita só para pedidos ativos e pagos.
 
 ## 1. Primeiro contato com DataFrames
 
-Comece pelo roteiro da seção seguinte, que prepara o schema e carrega os arquivos. Na Silver, leia `20_silver_cdc_pyspark` ao lado de `20_silver_pedidos`. Você pode alimentá-la com a Bronze PySpark ou com a Bronze SQL, desde que use o mesmo schema e os mesmos lotes.
+Volte a esta lista quando encontrar uma expressão nova. Na Silver, compare a decisão do pedido 1005 em `20_silver_cdc_pyspark` com a de `20_silver_pedidos`. Para uma prática híbrida, a Bronze SQL também pode alimentar a Silver PySpark no mesmo schema de treino.
 
 - `select` e `withColumn` descrevem projeções e novas colunas. `where` filtra linhas e `join` cruza DataFrames.
 - `groupBy(...).agg(...)` conta imagens distintas por versão. `Window.partitionBy(...).orderBy(...)` escolhe uma linha dentro de cada chave com ordem explícita.
@@ -32,7 +36,11 @@ databricks bundle validate -t dev --profile curso
 databricks bundle deploy -t dev --profile curso
 databricks bundle run -t dev --profile curso preparar_ingestao_pyspark
 python3 ferramentas/enviar_dados.py --profile curso --catalogo workspace --esquema curso_ingestao_py_dev --grupo entrada
+```
 
+Confira os arquivos no volume. Execute uma linha por vez e abra a tarefa `aceite` antes de avançar. O terceiro comando chama o job master. Para o teste de replay, repita a segunda linha só depois de conferir a terceira.
+
+```bash
 databricks bundle run -t dev --profile curso --params lote_id=l001 ingestao_pedidos_pyspark
 databricks bundle run -t dev --profile curso --params lote_id=l002 ingestao_pedidos_pyspark
 databricks bundle run -t dev --profile curso --params lote_id=l003 master_ingestao_pyspark
@@ -42,8 +50,8 @@ O job master encaminha o lote e o filho mantém seus próprios parâmetros de ca
 
 ## 4. Cinco verificações de aceite
 
-1. **Reconciliação.** A receita acumulada deve avançar de 195,00 para 280,00 e depois 230,00. Confira também 8, 16 e 23 linhas Bronze acumuladas e 3, 6 e 7 rejeitadas. Uma soma correta pode esconder perdas compensadas.
-2. **Paridade.** Após cada lote, preencha `esquema_sql` em `50_aceite_pyspark`. A comparação usa `exceptAll` nos dois sentidos para conferir estado, versões, Gold e a decisão de cada linha, identificada pelo lote, nome de arquivo e hash. O caminho completo e os timestamps operacionais ficam fora da comparação do contrato. No lote l002, confirme duas decisões de conflito no lote para 1005/2 e uma decisão de replay. No l003, confirme o conflito histórico de 1001/1.
+1. **Reconciliação.** A receita dos pedidos ativos e pagos passa de R$ 195,00 para R$ 280,00 e depois cai para R$ 230,00. Os três valores são fotografias do estado atual. Somá-los contaria vendas mais de uma vez. Confira também 8, 16 e 23 linhas Bronze acumuladas e 3, 6 e 7 rejeitadas. Uma soma correta pode esconder perdas compensadas.
+2. **Paridade.** Se você executou o percurso SQL até a mesma fase, preencha `esquema_sql` em `50_aceite_pyspark`. A comparação usa `exceptAll` nos dois sentidos para conferir estado, versões, Gold e a decisão de cada linha, identificada pelo lote, nome de arquivo e hash. O caminho completo e os timestamps operacionais ficam fora da comparação do contrato. No lote l002, confirme duas decisões de conflito no lote para 1005/2 e uma decisão de replay. No l003, confirme o conflito histórico de 1001/1.
 3. **Reparo.** Em schema descartável, complete l001 e carregue a Bronze de l002. Na Silver PySpark de l002, execute somente até a seção 03, que grava as decisões. Em uma sessão separada, tente executar a Gold de l002 e observe o bloqueio. Em seguida execute a Silver inteira com o mesmo lote. Recalcule a Gold e confira o aceite l002.
 4. **Replay.** Depois de l003, reaplique l002 e rode o aceite com `fase=l003`. A receita fica em 230,00. Os tombstones 1003/2 e 1008/1 continuam no estado. A publicação Gold depende da validação da Silver.
 5. **Incidente na origem.** Em um schema descartável, use a amostra de incidente para alterar um lote selado conforme o [roteiro de operação](03_operacao.md). A próxima Bronze deve rejeitar a alteração. Use uma nova identidade de entrega para uma correção deliberada da origem.

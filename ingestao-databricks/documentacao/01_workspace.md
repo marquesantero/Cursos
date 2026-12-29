@@ -1,5 +1,9 @@
 # Frente 1 | Workspace, notebooks SQL e Lakeflow Jobs
 
+Comece com uma pergunta. Se um pedido não aparecer no relatório, em qual tabela você vai procurar primeiro? Ao terminar `l001`, tente seguir o pedido 1002 desde o arquivo até a Gold.
+
+**Primeira passagem** · Faça as seções 1 e 2. Guarde as contagens no [caderno de execução](../exercicios/Caderno_de_execucao.md). As seções 3 e 4 mostram como automatizar o que você já conferiu. As demais são práticas independentes, com seus próprios pré-requisitos.
+
 Para executar a Bronze e a Silver com DataFrames, siga o roteiro complementar de [ingestão com PySpark e SQL](04_pyspark.md).
 
 ## 1. Importar e preparar
@@ -12,7 +16,7 @@ Para executar a Bronze e a Silver com DataFrames, siga o roteiro complementar de
 
 [Importação de notebooks](https://docs.databricks.com/aws/en/notebooks/notebook-export-import) · [Arquivos em volumes](https://docs.databricks.com/aws/en/volumes/volume-files) · [Widgets](https://docs.databricks.com/aws/en/notebooks/widgets) · [Marcadores e DDL](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-parameter-marker).
 
-## 2. Executar diretamente para depurar uma etapa
+## 2. Acompanhar um lote do arquivo ao relatório
 
 Crie ou ajuste os widgets de texto `catalogo` e `esquema` em cada notebook SQL pelo controle de parâmetros. Acrescente os widgets específicos da tabela abaixo. As sessões são independentes. Rode `10`, `20`, `30` e `40`, depois `50`, primeiro com `l001`. Para cada lote seguinte, atualize `lote_id`, a pasta em `origem_path`, o identificador `execucao` da nova tentativa e a `fase` do aceite.
 
@@ -26,7 +30,15 @@ Crie ou ajuste os widgets de texto `catalogo` e `esquema` em cada notebook SQL p
 
 Se trocar o valor de um widget, reexecute o notebook desde o início. Views temporárias usadas pelas células podem estar vinculadas aos valores anteriores. Em notebooks SQL, `:lote_id` representa um valor e `IDENTIFIER(:tabela)` representa o nome de um objeto. Prefira esses mecanismos a montar filtros com concatenação de texto.
 
+### Antes de automatizar
+
+Ao terminar `l001`, procure o pedido 1002 no estado atual. Ele continua ativo e pendente. Por isso aparece na quantidade de pedidos ativos do canal WEB, mas ainda não acrescenta receita. O que precisa mudar para ele entrar na soma?
+
+Escolha se quer concluir os demais lotes manualmente ou seguir pelo job. Para continuar no mesmo schema, use o próximo lote e rode o aceite após cada execução. Para observar o fluxo todo de novo desde `l001`, use outro schema preparado e com os arquivos enviados.
+
 ## 3. Configurar o DAG no Lakeflow Jobs
+
+O **DAG** é o desenho das dependências entre tarefas. Antes de abrir o editor, tente desenhá-lo. Quais tarefas precisam esperar a anterior terminar com sucesso? Qual precisa rodar mesmo quando há uma falha?
 
 Crie um job chamado Ingestão Pedidos UI com concorrência máxima 1 e fila ativa. Configure três parâmetros do job: `catalogo=workspace`, `esquema=curso_ingestao_ui` e `lote_id=l001`. Adicione as tarefas abaixo, todas do tipo Notebook. Escolha serverless para reproduzir o roteiro.
 
@@ -49,7 +61,7 @@ estado_gold   = {{tasks.gold.result_state}}
 
 Valores do job são propagados a tarefas com parâmetros chave–valor. Em caso de colisão, a chave do job tem precedência. Por isso `origem_path` fica somente na tarefa Bronze. O workflow passa dados duráveis pelas tabelas e repassa só o caminho de entrada por task value. Em uma execução manual, use o caminho mostrado por `05_contexto_job` e preencha o widget da Bronze; a chamada a `taskValues.set` só publica o valor no contexto de Jobs. Views temporárias ficam na sessão do notebook que as criou.
 
-Execute com **Run now with different parameters**, variando `lote_id`. Rode o aceite primeiro em l001, depois l002 e l003. Uma tarefa omitida ao reparar um run pode reutilizar a conclusão anterior. Se os parâmetros mudarem, verifique toda a cadeia antes de reparar para evitar combinar dados de lotes diferentes. Para outro lote, comece um run novo.
+Use **Run now with different parameters** para escolher `lote_id`. O job SQL termina na auditoria. Abra `50_aceite_e_operacao` separadamente no mesmo schema. Em uma carga desde o início, confira `l001`, depois `l002` e por fim `l003`. Se o schema já chegou a `l003`, preserve `fase=l003` ao repetir um lote anterior. Uma tarefa omitida ao reparar um run pode reutilizar a conclusão anterior. Se os parâmetros mudarem, verifique toda a cadeia antes de reparar para evitar combinar dados de lotes diferentes. Para outro lote, comece um run novo.
 
 [Parâmetros de jobs](https://docs.databricks.com/aws/en/jobs/job-parameters) · [Valores dinâmicos](https://docs.databricks.com/aws/en/jobs/dynamic-value-references) · [Passagem de task values](https://docs.databricks.com/aws/en/jobs/task-values).
 

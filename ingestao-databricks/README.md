@@ -4,6 +4,10 @@ Acompanhe os pedidos de um marketplace fictício desde a chegada dos arquivos at
 
 ## Por onde começar
 
+A loja enviou nove linhas e a Bronze guardou oito. Você pediria um novo envio? Abra o [guia de início](COMECE_AQUI.md) e acompanhe o pedido 1001 para descobrir o que aconteceu.
+
+Use uma cópia do [caderno de execução](exercicios/Caderno_de_execucao.md) para registrar sua previsão antes de cada carga e conferir o resultado por pedido. O curso tem 21 módulos e 21 exercícios com gabaritos comentados.
+
 - **PySpark.** Siga o [roteiro da trilha PySpark](documentacao/04_pyspark.md) para montar a Bronze com DataFrames, aplicar CDC na Silver e validar a Gold em SQL. O roteiro inclui Auto Loader com checkpoint e comparação dos resultados com a trilha SQL.
 - **SQL.** Abra o [notebook principal](Curso_Ingestao_Databricks_SQL.ipynb) para estudar os conceitos e praticar com exemplos autocontidos. O [guia de início](COMECE_AQUI.md) conecta a teoria aos laboratórios com dados de exemplo.
 

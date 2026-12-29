@@ -1,10 +1,14 @@
 # Frente 2 | Declarative Automation Bundles
 
+Você já sabe executar a ingestão pela interface. Agora imagine que outra pessoa precisa reproduzi-la em um segundo ambiente. O que está salvo nos arquivos do projeto e o que ainda precisa ser preparado no destino?
+
+Abra o terminal na pasta que contém `databricks.yml`. Se estiver no VS Code, abra essa pasta e use **Terminal → New Terminal**. Trabalhe com o mesmo perfil e o mesmo target durante toda a prática. Anote o destino no [caderno de execução](../exercicios/Caderno_de_execucao.md).
+
 Para executar a Bronze e a Silver com DataFrames, siga o roteiro complementar de [ingestão com PySpark e SQL](04_pyspark.md).
 
 ## 1. Entender o projeto
 
-DAB também é o acrônimo usado para o nome anterior, Databricks Asset Bundles. O bundle sincroniza o código e descreve recursos. O estado operacional segue no volume, em tabelas Delta e no checkpoint do pipeline. Carregue os dados explicitamente depois da preparação. O bundle exclui `dados/`, o notebook teórico e a documentação da sincronização.
+Você também encontrará a sigla **DAB** em materiais que usam o nome anterior, Databricks Asset Bundles. O bundle sincroniza o código e descreve recursos. O estado operacional segue no volume, em tabelas Delta e no checkpoint do pipeline. Carregue os dados explicitamente depois da preparação. O bundle exclui `dados/`, o notebook teórico e a documentação da sincronização.
 
 - `databricks.yml` define o projeto e os targets `dev` e `homolog`.
 - `recursos/jobs.yml` declara o preparo, a ingestão e o job master.
@@ -26,10 +30,15 @@ databricks auth login --host https://SEU-WORKSPACE.cloud.databricks.com --profil
 databricks current-user me --profile curso
 databricks bundle validate -t dev --profile curso
 databricks bundle summary -t dev --profile curso
+```
+
+**Pare antes do deploy.** Confira o host, a identidade e o target. A configuração inclui o pipeline opcional da seção 5. Se você não puder criar esses recursos, siga pela interface. Quando confirmar o destino, execute apenas o comando de publicação.
+
+```bash
 databricks bundle deploy -t dev --profile curso
 ```
 
-Revise nome, target, recursos, origem do código e identidade depois de validar. Um schema YAML válido não comprova permissões ou que o SQL compila na sua versão do motor. O deploy inclui a definição do pipeline opcional. Os jobs não têm agenda automática e o pipeline é disparado manualmente. Confira os requisitos da seção 5. Se a conta não permitir criar os recursos do bundle, use o [roteiro no Workspace](01_workspace.md) para executar os notebooks.
+A validação do YAML ainda deixa duas perguntas em aberto. A identidade de execução consegue ler o volume? O compute escolhido aceita o SQL dos notebooks? As próximas etapas testam as duas. Os jobs não têm agenda automática e o pipeline é disparado manualmente.
 
 ## 3. Preparar e carregar arquivos
 
@@ -40,13 +49,19 @@ python3 ferramentas/enviar_dados.py --profile curso --catalogo workspace --esque
 
 O script usa `databricks fs mkdir` e `databricks fs cp` em caminhos `dbfs:/Volumes/...` e compara os bytes remotos quando o upload falha por arquivo já existente. Ele recusa diferenças e preserva arquivos já publicados. Consulte o Catalog Explorer após a primeira carga. O `path` que os notebooks leem usa `/Volumes/...`, sem `dbfs:`.
 
+## 4. Conferir uma execução de cada vez
+
+Execute **uma linha por vez**. Depois de cada comando, espere o job terminar e rode o aceite descrito abaixo. O último comando usa o job master. Onde você procuraria o log da Silver nessa execução?
+
 ```bash
 databricks bundle run -t dev --profile curso --params lote_id=l001 ingestao_pedidos
 databricks bundle run -t dev --profile curso --params lote_id=l002 ingestao_pedidos
 databricks bundle run -t dev --profile curso --params lote_id=l003 master_ingestao
 ```
 
-Após cada run SQL, abra [50_aceite_e_operacao](../laboratorios/50_aceite_e_operacao.ipynb) no Workspace e informe o catálogo do target, `esquema=curso_ingestao_dev` e a fase recém-aplicada. Se usar outro target, use o schema desse target. Confira 195,00, 280,00 e 230,00. Ao reaplicar l002 depois de l003, mantenha `fase=l003`.
+Após cada run SQL, abra [50_aceite_e_operacao](../laboratorios/50_aceite_e_operacao.ipynb) no Workspace e informe o catálogo do target, `esquema=curso_ingestao_dev` e a fase recém-aplicada. Se usar outro target, use o schema desse target. Anote o total antes de consultar os [indicadores do exemplo](03_operacao.md#indicadores-do-exemplo). Se algo divergir, investigue antes de iniciar o próximo lote.
+
+Para testar a repetição, rode de novo a linha de `l002` depois de `l003`. Mantenha `fase=l003` no aceite e compare as versões dos pedidos 1002 e 1003 com o resultado anterior.
 
 Os defaults do job vêm de `${var.catalogo}` e `${var.esquema}` no deploy. `--params lote_id=...` vale para o run. A tarefa `bronze` recebe `{{tasks.contexto.values.origem_path}}`, avaliado no Jobs. No notebook, o SQL lê `:origem_path`. Se precisar mudar o catálogo por target, defina a variável do bundle e mantenha os mesmos valores em `validate`, `deploy`, `run` e no envio dos dados. Para uma variante configurada na CLI, use `--var catalogo=seu_catalogo`.
 
