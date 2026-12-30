@@ -1,38 +1,46 @@
 # Qualidade de dados na prática
 
-A loja registrou dois pagamentos de R$ 120 e R$ 80. O extrato mostra R$ 110 e R$ 90. Os dois lados somam R$ 200. Você liberaria a conciliação?
+**A loja registrou R$ 120 e R$ 80. O extrato mostra R$ 110 e R$ 90. Os dois lados somam R$ 200. Você liberaria o fechamento?**
 
-Neste curso, você investiga o que aconteceu com cada pagamento e decide quando publicar, avisar a equipe ou bloquear uma entrega. No caminho, calcula a **Data Quality Tax** para comparar quanto custa deixar um erro passar e quanto custa manter controles em excesso.
+Na Farol, uma loja fictícia, você acompanha a manhã da equipe de pagamentos. Às 10h30, precisa explicar por que uma entrega ficou retida. Às 11h, você confere as correções. Às 11h20, o parceiro pede que você aceite um arquivo substituto. Como provar que a correção resolveu o problema?
 
-**[Comece pelo notebook principal de Databricks SQL](Curso_Qualidade_de_Dados_Databricks.ipynb)** · 15 módulos, 34 exercícios com soluções comentadas e um projeto final.
+[**Baixar o notebook SQL**](https://raw.githubusercontent.com/marquesantero/Cursos/main/qualidade-dados-databricks/Curso_Qualidade_de_Dados_Databricks.ipynb) · [Ler no GitHub](Curso_Qualidade_de_Dados_Databricks.ipynb) · [Caderno de decisões](Caderno_de_decisoes.md)
 
-## Como começar
+**15 módulos · 15 investigações em SQL · 34 exercícios com gabaritos · 1 projeto final**
 
-O curso vai do nível intermediário ao avançado. Você precisa saber ler um `SELECT`, agrupar linhas e fazer `JOIN`. O notebook apresenta as funções de janela e as regras de qualidade à medida que você precisa delas.
+## Primeira sessão
 
-1. Baixe o arquivo `.ipynb` pelo botão **Download raw file** no GitHub. [Importe o notebook no Workspace do Databricks](https://docs.databricks.com/aws/en/notebooks/notebook-export-import) e confirme que a linguagem é **SQL**. O próprio notebook gera os dados fictícios para a trilha principal.
-2. Conecte um SQL warehouse ou compute compatível com Unity Catalog, Delta e `VARIANT`. Na Free Edition, comece pelo warehouse disponível e acompanhe as [cotas de uso](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
-3. Execute **0.02a a 0.02f** em ordem. O destino padrão é `workspace.curso_qualidade_sql`, com fuso UTC. Use um schema exclusivo, com permissão para criar tabelas e views. Se precisar usar outro catálogo ou schema, ajuste a preparação antes de prosseguir. Confira se os nomes `dq_*` estão livres.
-4. Rode **0.03**. O resultado esperado é `true`, `2` e `20`. Os totais conferem, mas os dois pagamentos divergem. Os R$ 20 representam a soma das diferenças absolutas. Para saber se houve prejuízo, você ainda precisa investigar como esses dados foram usados.
+O curso começa no SQL intermediário e avança até a operação de controles de qualidade. Ajuda saber filtrar, agrupar e fazer joins. As funções de janela aparecem nos exemplos. Você pode concluir o projeto inteiro em SQL.
 
-**Posso usar Run all?** Sim, depois de conferir o destino. O notebook recria objetos `dq_` e reinicia o histórico de liberações em **9.01**. Para continuar de onde parou, execute **0.02a** e depois **0.02c a 0.02f**. A limpeza ao final é opcional. Os exemplos que exigem outro ambiente ou provocam falhas de propósito ficam em Markdown.
+1. [Importe o arquivo no Workspace do Databricks](https://docs.databricks.com/aws/en/notebooks/notebook-export-import). Confira a linguagem **SQL** e conecte um warehouse ou compute com Unity Catalog, Delta e `VARIANT`. Na Free Edition, acompanhe as [cotas de uso](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations).
+2. Rode **0.02a a 0.02f** em ordem. O exemplo usa `workspace.curso_qualidade_sql` em UTC. Ajuste os nomes se necessário. Escolha um schema exclusivo com permissão para criar tabelas e views. Confira se os nomes `dq_` estão livres.
+3. Antes de executar **0.03**, anote quais testes detectariam o erro da abertura. Confira sua previsão em **0.05**. Guarde a explicação para comparar com as evidências do módulo 5.
 
-## Roteiro de estudo e consulta
+O notebook cria os próprios dados. Os demais arquivos são opcionais.
 
-- **Módulos 0 a 5** · Defina o contrato, investigue registros ausentes, duplicados e corrigidos e concilie cada pagamento com o extrato.
-- **Módulos 6 e 7** · Defina thresholds, avalie atrasos e compare o custo de três políticas de controle sobre os mesmos dados.
-- **Módulos 8 a 10** · Injete defeitos para testar as regras, repita uma publicação em Delta e faça o backtest de thresholds com dados históricos.
-- **Módulos 11 a 13** · Simule o tratamento de violações no Lakeflow, investigue anomalias e monte uma resposta a incidentes.
-- **Módulo 14** · Decida se uma remessa pode ser publicada e demonstre que sua solução detecta alterações que preservam a soma. As resoluções comentadas e o guia de consulta ficam no fim do notebook.
+**Posso usar Executar tudo?** Sim, depois de conferir o destino. O notebook recria objetos `dq_` e reinicia o histórico de liberações em **9.01**. As demonstrações de falha, os comandos de limpeza e as práticas que exigem outro ambiente estão em blocos de texto. Para retomar outra sessão, rode **0.02a** e depois **0.02c a 0.02f**. Para repetir só a publicação, use **9.03 a 9.05**.
 
-## Laboratórios opcionais
+## Roteiro de estudo
 
-Escolha o laboratório conforme a prática que deseja aprofundar. Os três podem ficar para depois da trilha principal.
+| Módulos | O que você vai investigar |
+| --- | --- |
+| 0–2 · Contrato e perfil | Um lote vazio foi confirmado ou deixou de chegar? Um campo faltou ou falhou na conversão? |
+| 3–5 · Identidade e conciliação | O produtor reenviou, corrigiu ou enviou valores diferentes para a mesma versão? Quais capturas conferem? |
+| 6–7 · Prazo e Data Quality Tax | Quanto está liberado? Qual é o custo de deixar erros passarem e o de manter controles em excesso? |
+| 8–10 · Testes, publicação e thresholds | Que defeito passa despercebido? Como repetir uma escrita e testar um threshold em dias novos? |
+| 11–13 · Operação | Para onde vão os registros isolados? O monitor avaliou tudo? Quem responde pelo incidente? |
+| 14 · Projeto | A nova remessa pode seguir? Como provar a decisão com um teste que preserva a soma? |
 
-- **[PySpark](Laboratorios_Qualidade_PySpark.ipynb)** · Importe este notebook independente em compute Python com PySpark 4. Comece com seis produtos e compare auditorias completas e incrementais em um catálogo de dois milhões de itens. A prática de Structured Streaming usa um volume de teste com permissão de escrita.
-- **[Pipeline Lakeflow](qualidade_pipeline.sql)** · Siga o item **11.03** antes de limpar o notebook principal. Use a tabela `dq_avaliada` como origem e outro schema como destino. Confira as permissões e a edição do pipeline. Com os dados do exemplo, espere 14 registros observados, 8 candidatos e 6 isolados.
-- **[Contrato como código](contrato_ci/README.md)** · No item **11.09**, teste o que acontece aos 899, 900 e 901 segundos de atraso. Os cinco testes locais usam Python 3.10 ou superior. O guia também mostra como executar a verificação com Spark em um job de desenvolvimento via bundle.
+No módulo 7, você compara três políticas sobre os mesmos 10 mil casos auditados. O cálculo da **Data Quality Tax** inclui triagem, atrito com o cliente, manutenção, processamento e dano residual. Depois você varia o custo de um erro e a capacidade da equipe. Os valores são hipóteses do exercício.
 
-Os laboratórios no workspace podem consumir recursos adicionais. Os dados são sintéticos e as referências técnicas e conceituais estão no notebook principal.
+Os exercícios **23, 24, 26, 27, 29, 30 e 33** incluem autocorreção. Crie sua resposta em uma view temporária e use **Ir ao teste** antes de executar a solução de referência. Os últimos quatro exercícios formam a entrega à Tesouraria.
+
+## Laboratórios complementares
+
+- **[PySpark](Laboratorios_Qualidade_PySpark.ipynb)** · Comece com seis linhas e investigue dois preços para o mesmo produto. Compare auditorias de dois milhões de registros e concilie janelas de eventos. Use Python com PySpark 4. A parte em lote funciona sem arquivos. Só o streaming exige um volume de teste com permissão de escrita.
+- **[Pipeline Lakeflow](qualidade_pipeline.sql)** · Faça **11.02** e **11.04** no notebook para simular o roteamento. Se quiser montar o pipeline, siga **11.03** antes de limpar a tabela `dq_avaliada`. Use outro schema como destino. Confira as chaves em cada saída e a sobreposição de regras em **11.10**.
+- **[Contrato como código](contrato_ci/README.md)** · Em **11.09**, teste o que muda aos 899, 900 e 901 segundos. Os cinco testes locais usam apenas a biblioteca padrão do Python 3.10 ou posterior. O job de integração com Spark via bundle é opcional.
+
+Os laboratórios no workspace podem consumir recursos. Os exemplos e custos simulados não representam a sua fatura. As referências técnicas e conceituais estão no fim do notebook principal.
 
 [Voltar ao catálogo de cursos](../README.md)
